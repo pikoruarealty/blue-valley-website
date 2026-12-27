@@ -1,0 +1,8 @@
+# Visitor details and SMS keys. Never commit these.
+private/
+settings.json
+*.csv
+.env*
+node_modules/
+__pycache__/
+*.log
