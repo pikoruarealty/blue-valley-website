@@ -1,3 +1,5 @@
+Copyright 2012 The Belleza Project Authors (https://github.com/etunni/belleza)
+Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)
 Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

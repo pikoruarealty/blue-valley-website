@@ -1,6 +1,6 @@
 # Blue Valley website
 
-Website for the Blue Valley plotted development in Sanand, near Ahmedabad: animated route map, photo tour, plot sizes and prices with a 3D villa, and an enquiry form with OTP.
+Website for the Blue Valley plotted development in Sanand, near Ahmedabad: an opening 3D scene where scrolling builds a house, a photo tour, plot sizes and prices with a 3D villa, a 3D route map, and an enquiry form with OTP.
 
 This is a draft. It is set to `noindex` and says it is an independent site, not the official website of Goyal & Co. The logo, photos and brochure images belong to their owners: get written permission before making this repository or the site public.
 
@@ -32,7 +32,9 @@ The sources are in `src3d/`; `scene3d.js` is the built file.
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Page, styles and general behaviour |
 | `popup.js` | Enquiry popup with OTP |
-| `drive.js` | Animated route map |
-| `src3d/plot.js` | Villa, rooms and the features that fit each plot size |
+| `src3d/plot.js` | The scroll story, the villa, its rooms and the features that fit each plot size |
+| `src3d/map.js` | 3D route map |
+| `assets/villa.webp`, `assets/villa-phone.webp` | Stills of the 3D villa, shown while it loads |
 | `src3d/tour.js`, `tour/` | Photo tour |
+| `assets/gallery/` | Smaller copies of the amenity pictures, for the gallery |
 | `serve.py` | Web server, OTP and enquiries |

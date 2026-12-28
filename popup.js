@@ -11,9 +11,7 @@
   const open = () => {
     const d = document.createElement('dialog'); d.id = 'pop'; d.setAttribute('aria-labelledby', 'poph');
     d.innerHTML = `<div class="pcard">
- <div class="pside" aria-hidden="true"><svg class="plogo" viewBox="236 108 124 182">${LOGO}</svg><i class="psun"></i>
-  <svg class="ph a" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 60C70 20 150 18 220 52s120 30 180-10v78H0z"/></svg><svg class="ph b" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 74c90-34 170-16 240 0s110 8 160-14v60H0z"/></svg>
-  <img src="assets/brochure/cyclist.webp" alt=""><svg class="ph c" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 98c100-16 220-10 400-4v26H0z"/></svg></div>
+ <div class="pside" aria-hidden="true"><svg class="plogo" viewBox="236 108 124 182">${LOGO}</svg></div>
  <div class="pmain">
   <form class="p1" novalidate><h2 id="poph" tabindex="-1">Looking for a plot in Sanand?</h2><p>Leave your number for a call back about sizes, prices and a site visit.</p>
    <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>

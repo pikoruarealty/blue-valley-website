@@ -1,9 +1,10 @@
 import * as T from 'three';
 import { plot } from './plot.js';
 import { tour } from './tour.js';
+import { map } from './map.js';
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
 const start = () => {
-  let gl; try { gl = new T.WebGLRenderer({ antialias: false, alpha: true, stencil: false, depth: false }); } catch { return; } // flat pictures stay
+  let gl; try { gl = new T.WebGLRenderer({ antialias: false, alpha: true, stencil: false, depth: false }); } catch { window.NO3D = true; dispatchEvent(new Event('no3d')); return; } // flat pictures stay
   gl.setPixelRatio(1); gl.debug.checkShaderErrors = location.hash === '#shaders'; gl.setClearColor(0, 0); gl.autoClear = false; gl.setScissorTest(true);
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.shadowMap.autoUpdate = false;
   let W = 0, H = 0, lost = false; gl.domElement.addEventListener('webglcontextlost', () => { lost = true; });
@@ -30,7 +31,7 @@ const start = () => {
     copy(v, w, h);
   };
   const copy = (v, w, h) => { v.ctx.clearRect(0, 0, w, h); v.ctx.drawImage(gl.domElement, 0, H - h, w, h, 0, 0, w, h); if (!v.shown) { v.shown = true; v.canvas.closest('.d3').classList.add('ready'); } };
-  const blend = (v, a, b, w, h, o) => { v.ctx.globalAlpha = o; v.ctx.imageSmoothingQuality = 'high'; v.ctx.drawImage(gl.domElement, 0, H - b, a, b, 0, 0, w, h); v.ctx.globalAlpha = 1; if (!v.shown) { v.shown = true; v.canvas.closest('.d3').classList.add('ready'); } };
+  const blend = (v, a, b, w, h, o) => { v.ctx.globalAlpha = o; v.ctx.imageSmoothingQuality = 'low'; v.ctx.drawImage(gl.domElement, 0, H - b, a, b, 0, 0, w, h); v.ctx.globalAlpha = 1; if (!v.shown) { v.shown = true; v.canvas.closest('.d3').classList.add('ready'); } };
   let raf = 0, last = 0;
   const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } };
   const loop = time => {
@@ -54,11 +55,11 @@ const start = () => {
     c.onkeydown = e => { const m = { ArrowLeft: ['yaw', .2], ArrowRight: ['yaw', -.2], ArrowUp: ['pitch', .1], ArrowDown: ['pitch', -.1] }[e.key]; if (!m) return; e.preventDefault(); touched?.(); const s = v.inside ? (m[0] === 'yaw' ? 1 : -1) : 1; v.to[m[0]] += m[1] * s; tilt(v.to.pitch); wake(); };
   };
 
-  tour({ view, gl, wake, still });
+  tour({ view, gl, wake, still }); map({ view, gl, wake, still });
 
-  // The plot explorer is heavier, so it is built only when the visitor comes near it.
+  // The house is heavier, so it is built only when the visitor is near the opening story or the plot explorer.
   let busy = -1e4; for (const e of ['scroll', 'wheel', 'touchmove']) addEventListener(e, () => { busy = performance.now(); }, { passive: true });
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)); } }, { rootMargin: '1400px' }); near.observe($('#plot3d'));
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)); } }, { rootMargin: '1400px' }); near.observe($('#storybox')); near.observe($('#labbox'));
 
   window.__d3 = { views, info: gl.info };
 };

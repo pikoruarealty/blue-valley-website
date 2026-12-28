@@ -7,61 +7,69 @@
 <meta name="description" content="Blue Valley, off Sanand–Nalsarovar Road: residential plots of 600 to 1,800 sq. yd. with 12 lifestyle amenities. See plot sizes in 3D, box prices and the location.">
 <!-- Remove the next line only when the RERA number and business details are in config.js -->
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a2132">
 <link rel="icon" href="assets/brochure/favicon.png">
+<link rel="preload" href="assets/fonts/belleza.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="draft" id="draft" hidden></div>
-<header><div class="in">
+<header id="top"><div class="in">
  <a class="brand" href="#main"><img src="assets/brochure/logo.webp" width="400" height="615" alt="Blue Valley"><img src="assets/brochure/goyal.webp" width="900" height="221" alt="Goyal &amp; Co."></a>
- <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
- <nav id="nav"><a href="#valley">3D view</a><a href="#sizes">Plots and prices</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#developer">Developer</a></nav>
+ <nav id="nav"><a href="#valley">The valley</a><a href="#sizes">Plots and prices</a><a href="#amenities">Amenities</a><a href="#location">Location</a><a href="#developer">Developer</a></nav>
  <a class="btn" href="#enquire">Plan a site visit</a>
+ <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="main">
-<section class="hero motif">
- <div class="in">
-  <div><h1 class="story"><img src="assets/brochure/script-story.webp" width="1300" height="617" alt="Your space, your story"></h1>
-   <p class="say">Residential plots off Sanand–Nalsarovar Road, about 30 km from Ahmedabad.</p>
-   <div class="price">Starting from <b>₹55 lakh*</b> for 600 sq. yd.</div>
-   <div class="acts"><a class="btn" href="#enquire">Plan a site visit</a><a class="btn alt" href="#sizes">See plots and prices</a></div></div>
-  <div class="bubble"><img src="assets/brochure/wall.webp" width="1576" height="1163" alt="Rendering of the red-brick entrance wall with the Blue Valley sign" fetchpriority="high"></div>
+<section class="story" id="story" aria-label="From open land to your home">
+ <div class="stick d3" id="storybox">
+  <picture class="flat"><source media="(max-aspect-ratio:1/1)" srcset="assets/villa-phone.webp"><img src="assets/villa.webp" width="1920" height="1080" fetchpriority="high" alt="Example villa on a Blue Valley plot at dusk"></picture>
+  <canvas id="plot3d"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="beats">
+   <div class="beat on" data-from="-1" data-to=".075"><h1>Your space,<br>your story</h1><p>Residential plots off Sanand–Nalsarovar Road, about 30&nbsp;km from Ahmedabad.</p><p class="price"><b>₹55 lakh*</b> onwards, for 600 sq. yd.</p><div class="acts"><a class="btn" href="#enquire">Plan a site visit</a><a class="btn line" href="#sizes">See plots and prices</a></div></div>
+   <div class="beat" data-from=".15" data-to=".31"><h2>It starts as open land</h2><p>Plots of 600 to 1,800 sq. yd. The roadside wall and the walls between plots come with the land.</p></div>
+   <div class="beat" data-from=".36" data-to=".61"><h2>Then your walls go up</h2><p>Plots are construction-ready, with pre-sanctioned building plans. Begin whenever you choose.</p></div>
+   <div class="beat" data-from=".67" data-to=".83"><h2>Room left for a garden</h2><p>A pool, a swing, a shaded table, a place for the car. On a 1,000 sq. yd. plot they all fit.</p></div>
+   <div class="beat" data-from=".89" data-to="2"><h2>And the lights come on</h2><p>This villa is an example of what you could build. It is not part of the plot price.</p><div class="acts"><a class="btn" href="#sizes">Try your plot size in 3D</a></div></div>
+  </div>
+  <div class="gauge" aria-hidden="true"><i></i></div>
+  <p class="cue" id="cue" aria-hidden="true">Scroll to build it</p>
  </div>
- <div class="hills" aria-hidden="true"><svg viewBox="0 0 1440 250" preserveAspectRatio="none"><path fill="#8fc1dc" d="M0 120C180 50 330 40 520 110S900 150 1090 80s260-40 350 0v170H0z"/><path fill="#5fa4c8" d="M0 175c220-70 420-60 640 0s520 30 800-60v135H0z"/></svg>
-  <img class="h1" src="assets/brochure/dogwalk.webp" alt=""><img class="h3" src="assets/brochure/family.webp" alt="">
-  <svg viewBox="0 0 1440 250" preserveAspectRatio="none"><path fill="#2f74a0" d="M0 190c300 60 480-40 760 5s480 20 680-15v70H0z"/></svg>
-  <img class="h2" src="assets/brochure/picnic.webp" alt=""><img class="h4" src="assets/brochure/cyclist.webp" alt="">
-  <svg viewBox="0 0 1440 250" preserveAspectRatio="none"><path fill="#0d466e" d="M0 232c260-30 520-20 760 0s460 10 680-16v34H0z"/></svg></div>
 </section>
 <section class="facts" aria-label="Key facts"><dl class="in">
- <div><dt>Total area</dt><dd>45 acres</dd></div><div><dt>Plot sizes</dt><dd>600–1,800 <span class="nw">sq. yd.</span></dd></div><div><dt>Lifestyle amenities</dt><dd>12</dd></div><div><dt>Expected completion</dt><dd>August 2028</dd></div>
+ <div><dt>Total area</dt><dd>45 acres</dd></div><div><dt>Plot sizes, sq. yd.</dt><dd>600–1,800</dd></div><div><dt>Lifestyle amenities</dt><dd>12</dd></div><div><dt>Expected completion</dt><dd>August 2028</dd></div>
 </dl></section>
-<section class="band" id="project"><div class="in two mid">
- <div><h2>Open land today. What it becomes is up to you.</h2>
+<section class="band project" id="project"><div class="in">
+ <div class="pics"><img class="p1" src="assets/brochure/wall.webp" width="1576" height="1163" loading="lazy" alt="Rendering of the red-brick entrance wall with the Blue Valley sign"><img class="p2" src="assets/brochure/deck.webp" width="1400" height="737" loading="lazy" alt="Rendering of the clubhouse deck with outdoor seating"></div>
+ <div class="words"><h2>Open land today. What it becomes is up to you.</h2>
  <p class="lead">Blue Valley is the first project under The Growth Land, Goyal &amp; Co.’s plotted development programme. Choose a plot for a weekend home, a family residence, or land to hold.</p>
  <dl class="adv"><div><dt>A collection of gardens</dt><dd>Monsoon Garden, Mirage Garden and more, each with its own character</dd></div><div><dt>Pre-sanctioned building plans</dt><dd>Plans in place, so you can move from idea to build sooner</dd></div><div><dt>Construction-ready plots</dt><dd>Begin building whenever you choose</dd></div><div><dt>Hydro-engineered planning</dt><dd>Water flow and drainage designed into the layout from day one</dd></div></dl></div>
- <div class="photo"><img src="assets/brochure/deck.webp" width="1400" height="737" loading="lazy" alt="Rendering of the clubhouse deck with outdoor seating"><img src="assets/brochure/plots-aerial.webp" width="2000" height="939" loading="lazy" alt="Rendering of plots along a tree-lined road beside the gardens"><p class="small">Computer-generated images from the project brochure.</p></div>
 </div></section>
 <section class="band valley d3" id="valley"><div class="in">
- <h2>Take a turn around the valley</h2><p class="lead">Move across the picture to look around, or choose a place.</p>
- <div class="look">
-  <div class="view"><div class="model" id="tour"><img class="flat" src="assets/brochure/entry-aerial.webp" width="2000" height="974" loading="lazy" alt="Rendering of the landscaped entry plaza from above">
-   <canvas id="hero3d" tabindex="0" role="img" aria-label="Rendering of the arrival plaza. Move the pointer, drag or use the arrow keys to look around."></canvas></div>
-   <div class="cap"><p><b id="scene">Arrival</b>Computer-generated image from the project brochure</p><button type="button" class="only3d" id="pause">Pause</button></div></div>
-  <div class="places only3d" id="views" role="group" aria-label="Choose a place"></div>
- </div></div>
-</section>
-<section class="band size motif" id="sizes"><div class="in"><div class="two">
- <div><h2>Pick a size, see the space and the price</h2><p class="lead">The plot, villa and badminton court are drawn to the same scale. The villa is only an example of what you could build; it is not part of the plot price.</p>
- <div style="margin-top:24px"><label for="range">Plot size</label><input type="range" id="range" min="600" max="1800" step="200" value="1000"></div>
- <div class="presets" id="presets"></div>
- <div class="out" aria-live="polite"><div><b id="yd"></b>sq. yd.</div><div><b id="ft"></b>sq. ft.</div><div><b id="m2"></b>sq. m</div></div>
- <div class="cost" aria-live="polite"><div><span>EOI box price*</span><b id="eoi"></b></div><div><span>Launch box price*</span><b id="launch"></b></div></div></div>
- <div class="d3"><div class="stagebox"><svg class="flat" id="scale" viewBox="0 0 44 44" role="img" aria-label="Plot drawn to scale around a badminton court"></svg><canvas id="plot3d" tabindex="0" role="img" aria-label="3D view of the chosen plot size, drawn to scale. Drag or use the arrow keys to turn it."></canvas></div>
+ <div class="head"><h2>Take a turn around the valley</h2><p class="lead">Move across the picture to look around, or choose a place.</p></div>
+ <div class="model" id="tour"><img class="flat" src="assets/brochure/entry-aerial.webp" width="2000" height="974" loading="lazy" alt="Rendering of the landscaped entry plaza from above">
+  <canvas id="hero3d" tabindex="0" role="img" aria-label="Rendering of the arrival plaza. Move the pointer, drag or use the arrow keys to look around."></canvas></div>
+ <div class="cap"><p><b id="scene">Arrival</b>Computer-generated image from the project brochure</p><button type="button" class="only3d" id="pause">Pause</button></div>
+ <div class="places only3d" id="views" role="group" aria-label="Choose a place"></div>
+</div></section>
+<section class="band size" id="sizes"><div class="in">
+ <div class="head"><h2>Pick a size, see the space and the price</h2><p class="lead">The plot, villa and badminton court are drawn to the same scale. The villa is only an example of what you could build; it is not part of the plot price.</p></div>
+ <div class="lab">
+ <div class="d3 labview"><div class="stagebox" id="labbox"><svg class="flat" id="scale" viewBox="0 0 44 44" role="img" aria-label="Plot drawn to scale around a badminton court"></svg></div>
   <div class="only3d opts"><div class="seg" id="mode" role="group" aria-label="Show on the plot"><button type="button" data-mode="villa" aria-pressed="true">Villa</button><button type="button" data-mode="court" aria-pressed="false">Badminton court</button></div><div class="seg" id="zoom" role="group" aria-label="Camera"><button type="button" data-zoom="far" aria-pressed="true">Whole plot</button><button type="button" data-zoom="near" aria-pressed="false">Up close</button><button type="button" data-zoom="in" aria-pressed="false">Inside</button></div><div class="seg" id="rooms" role="group" aria-label="Room" hidden><button type="button" data-room="living" aria-pressed="false">Living room</button><button type="button" data-room="kitchen" aria-pressed="false">Kitchen</button><button type="button" data-room="bedroom" aria-pressed="false">Bedroom</button></div><div class="seg" id="light" role="group" aria-label="Time of day"><button type="button" data-light="day" aria-pressed="true">Day</button><button type="button" data-light="eve" aria-pressed="false">Evening</button></div></div>
-  <div class="only3d" id="fits"><h3>What could fit at this size</h3><div id="fitlist" role="group" aria-label="Show on the plot"></div><p class="small">An example layout. What you can build depends on the approved plans and local rules.</p></div>
-  <p class="small" id="edge"></p></div></div>
+ </div>
+ <div class="panel">
+  <label for="range">Plot size</label><p class="big" aria-live="polite"><b id="yd"></b> sq. yd.</p>
+  <input type="range" id="range" min="600" max="1800" step="200" value="1000">
+  <div class="presets" id="presets"></div>
+  <p class="out"><span><b id="ft"></b> sq. ft.</span><span><b id="m2"></b> sq. m</span></p>
+  <div class="cost" aria-live="polite"><div><span>EOI box price*</span><b id="eoi"></b></div><div><span>Launch box price*</span><b id="launch"></b></div></div>
+  <a class="btn" href="#enquire" id="ask">Ask about this size</a>
+  <p class="small" id="edge"></p>
+ </div></div>
+ <div class="d3 fitwrap"><div class="only3d" id="fits"><h3>What could fit at this size</h3><div id="fitlist" role="group" aria-label="Show on the plot"></div><p class="small">An example layout. What you can build depends on the approved plans and local rules.</p></div></div>
  <div class="tbl"><h3>Box prices for every size</h3><table><thead><tr><th scope="col">Saleable area <small>sq. yd.</small></th><th scope="col">EOI box price* <small>₹6,500 / sq. yd.</small></th><th scope="col">Launch box price* <small>₹7,000 / sq. yd.</small></th></tr></thead><tbody>
 <tr data-yd="600"><th scope="row">600</th><td>₹54,63,764</td><td>₹57,63,764</td></tr>
 <tr data-yd="800"><th scope="row">800</th><td>₹72,71,252</td><td>₹76,71,252</td></tr>
@@ -72,47 +80,49 @@
 <tr data-yd="1800"><th scope="row">1,800</th><td>₹1,63,08,692</td><td>₹1,72,08,692</td></tr>
 </tbody></table><p class="small">*From the project brochure. Stamp duty, registration fees and preferential location charges (PLC) are extra. EOI means expression of interest. Confirm current prices before you decide.</p></div>
 </div></section>
-<section class="band" id="amenities"><div class="in"><h2>Twelve reasons to stay the weekend</h2><p class="lead">Select a picture to see it larger. All are computer-generated images from the project brochure.</p>
-<ul class="am" id="am">
-<li class="w"><button type="button" data-src="assets/brochure/pool.webp" data-name="Swimming pool"><img src="assets/brochure/pool.webp" loading="lazy" alt=""><span>Swimming pool</span></button></li>
-<li><button type="button" data-src="assets/brochure/pickleball.webp" data-name="Pickleball courts"><img src="assets/brochure/pickleball.webp" loading="lazy" alt=""><span>Pickleball courts</span></button></li>
-<li class="m"><button type="button" data-src="assets/brochure/cricket.webp" data-name="Cricket pitch"><img src="assets/brochure/cricket.webp" loading="lazy" alt=""><span>Cricket pitch</span></button></li>
-<li class="m"><button type="button" data-src="assets/brochure/kids.webp" data-name="Kids’ play area"><img src="assets/brochure/kids.webp" loading="lazy" alt=""><span>Kids’ play area</span></button></li>
-<li><button type="button" data-src="assets/brochure/club.webp" data-name="The Valley Club"><img src="assets/brochure/club.webp" loading="lazy" alt=""><span>The Valley Club</span></button></li>
-<li><button type="button" data-src="assets/brochure/indoor.webp" data-name="Indoor games"><img src="assets/brochure/indoor.webp" loading="lazy" alt=""><span>Indoor games</span></button></li>
-<li><button type="button" data-src="assets/brochure/hall.webp" data-name="Multipurpose hall"><img src="assets/brochure/hall.webp" loading="lazy" alt=""><span>Multipurpose hall</span></button></li>
-<li class="m"><button type="button" data-src="assets/brochure/monsoon.webp" data-name="Monsoon Garden"><img src="assets/brochure/monsoon.webp" loading="lazy" alt=""><span>Monsoon Garden</span></button></li>
-<li class="m"><button type="button" data-src="assets/brochure/mirage.webp" data-name="Mirage Garden"><img src="assets/brochure/mirage.webp" loading="lazy" alt=""><span>Mirage Garden</span></button></li>
-<li><button type="button" data-src="assets/brochure/trail.webp" data-name="Walking trail"><img src="assets/brochure/trail.webp" loading="lazy" alt=""><span>Walking trail</span></button></li>
-<li><button type="button" data-src="assets/brochure/amphi.webp" data-name="Amphitheatre"><img src="assets/brochure/amphi.webp" loading="lazy" alt=""><span>Amphitheatre</span></button></li>
-<li><button type="button" data-src="assets/brochure/gym.webp" data-name="Outdoor gym"><img src="assets/brochure/gym.webp" loading="lazy" alt=""><span>Outdoor gym</span></button></li>
-</ul></div></section>
-<div class="wide"><img src="assets/brochure/sunset.webp" width="2000" height="1108" loading="lazy" alt="Rendering of an outdoor seating deck overlooking the lawn at dusk"></div>
-<section class="band" id="location"><div class="in"><div class="two">
- <div><h2>The city within reach, nature next door</h2>
- <p class="lead">Sanand GIDC has more than 500 industrial units, and Micron, CG Semi and Kaynes Semicon are investing in semiconductor plants in the area.</p>
- <ul class="dist"><li>100 Acres Club <b>3.5 km</b></li><li>Mankol Chowkdi <b>4.9 km</b></li><li>Semiconductor facilities <b>about 15 km</b></li><li>Ahmedabad <b>about 30 km</b></li></ul>
- <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=22.9091875,72.2963125" target="_blank" rel="noopener">Get directions</a></div>
- <iframe class="map" loading="lazy" title="Map showing Blue Valley, Sanand" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30000!2d72.2963125!3d22.9091875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395ebdb83d05bef5%3A0x1747b857f2e4977c!2sBlue%20Valley!5e0!3m2!1sen!2sin"></iframe></div>
- <figure class="route"><div class="rtop"><h3>The way in from Ahmedabad</h3><div class="ctl" id="dbuttons"><button data-drive="ring" aria-pressed="true">Drive from S.P. Ring Road</button><button data-drive="vip" aria-pressed="false">Drive via VIP Road</button><button id="dpause">Pause</button></div></div>
-  <div class="dbox"><svg id="drive" viewBox="0 0 1191 842" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Location map. One route runs from S.P. Ring Road through Telav to Sanand, another from VIP Road through Godhavi. They meet at Sanand, then follow the Nal Sarovar road past Goraj to Blue Valley, near 100 Acres Club.">
-   <g id="dcam"><image href="assets/route-base.webp" width="1191" height="842"/>
-    <g class="lines"><path id="g-vip" class="glow"/><path id="g-ring" class="glow"/><path id="r-vip" class="line v"/><path id="r-ring" class="line r"/></g><image href="assets/route-names.webp" width="1191" height="842"/>
-    <circle class="ring" cx="349" cy="697" r="9"/><circle class="ring two" cx="349" cy="697" r="9"/>
-    <g id="dcar"><ellipse cx="1" cy="2" rx="13" ry="7" fill="#5a3a12" opacity=".28"/><rect x="-12" y="-6" width="24" height="12" rx="4.5" fill="#c2272f"/><rect x="2" y="-4.6" width="5" height="9.2" rx="1.6" fill="#17384c"/><rect x="-9" y="-4.4" width="3.6" height="8.8" rx="1.4" fill="#17384c"/><path d="M12-4h2v2.4h-2zM12 1.6h2V4h-2z" fill="#ffe9a8"/></g>
-    <g id="dpin"><path d="M332.9 640.8C328.8 643.9 326.4 647.3 324.5 652.1C321.4 660.2 323.4 668.0 327.6 674.6C328.1 675.4 328.6 676.1 329.1 676.8L330.7 678.9C331.8 680.3 332.9 681.5 334.1 682.9C334.6 683.6 335.2 684.3 335.7 684.9L339.1 688.9C340.1 690.1 341.0 691.2 342.0 692.3C342.2 692.5 343.1 693.5 343.2 693.7C343.7 694.3 344.1 694.6 344.6 695.1C345.9 696.5 347.7 698.9 349.5 697.3C351.6 695.5 352.6 694.1 354.4 692.2C356.8 689.7 359.1 686.6 361.4 683.9C362.9 682.3 364.3 680.3 365.8 678.7C367.2 677.4 369.6 673.4 370.6 671.4C372.2 668.4 373.3 664.8 373.4 661.3C373.5 656.1 372.0 651.2 369.8 647.7C369.2 646.6 367.9 644.9 367.3 644.2C366.7 643.7 366.4 643.2 365.9 642.7C365.4 642.3 364.7 641.6 364.2 641.2C360.6 638.6 358.2 637.1 353.4 636.1C351.0 635.6 348.4 635.4 345.9 635.6C341.1 636.1 336.7 637.8 332.9 640.8" fill="#09436a"/><circle cx="349" cy="661" r="17" fill="#fff"/><image href="assets/brochure/favicon.png" x="336" y="648" width="26" height="26" clip-path="circle(13px at 13px 13px)"/><g class="tag"><rect x="384" y="640" width="118" height="34" rx="8" fill="#0d466e"/><text x="443" y="662.500" text-anchor="middle">Blue Valley</text></g></g>
-   </g></svg><ol id="dstops" aria-hidden="true"></ol></div><p class="sr" id="dsay" role="status"></p>
-  <figcaption class="small"><span>Map not to scale. Roads and places marked “proposed” are not built yet and may change.</span><a href="assets/location-map.webp" target="_blank" rel="noopener">Open the full-size map</a></figcaption></figure>
- <div class="near"><div><h3>Everyday needs</h3><p>Aagman Women’s Hospital, SBI Bank, Sanand Police Station, Bharat petrol pump</p></div><div><h3>School</h3><p>Apple Global School</p></div><div><h3>Clubs and golf</h3><p>100 Acres Club, Glade One, Kalhaar Blues &amp; Greens, Gulmohar Greens</p></div><div><h3>Also in The Growth Land</h3><p>Green Valley, Roseville, Silver Woods, Apple Valley</p></div></div>
+<section class="amen" id="amenities"><div class="hold">
+ <div class="in head"><h2>Twelve reasons to stay the weekend</h2><p class="lead">Select a picture to see it larger. All are computer-generated images from the project brochure.</p></div>
+ <div class="rail" id="rail"><ul class="am" id="am">
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/pool.webp" data-name="Swimming pool"><img src="assets/brochure/pool.webp" srcset="assets/gallery/pool.webp 1000w, assets/brochure/pool.webp 1600w" sizes="(max-width:860px) 80vw, 62vw" width="1600" height="886" loading="lazy" decoding="async" alt=""><span>Swimming pool</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/pickleball.webp" data-name="Pickleball courts"><img src="assets/brochure/pickleball.webp" srcset="assets/gallery/pickleball.webp 1000w, assets/brochure/pickleball.webp 1400w" sizes="(max-width:860px) 80vw, 62vw" width="1400" height="781" loading="lazy" decoding="async" alt=""><span>Pickleball courts</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/cricket.webp" data-name="Cricket pitch"><img src="assets/brochure/cricket.webp" srcset="assets/gallery/cricket.webp 1000w, assets/brochure/cricket.webp 1600w" sizes="(max-width:860px) 80vw, 62vw" width="1600" height="575" loading="lazy" decoding="async" alt=""><span>Cricket pitch</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/kids.webp" data-name="Kids’ play area"><img src="assets/brochure/kids.webp" srcset="assets/gallery/kids.webp 1000w, assets/brochure/kids.webp 1600w" sizes="(max-width:860px) 80vw, 62vw" width="1600" height="800" loading="lazy" decoding="async" alt=""><span>Kids’ play area</span></button></li>
+<li style="--ar:1.099"><button type="button" data-src="assets/brochure/club.webp" data-name="The Valley Club"><img src="assets/brochure/club.webp" width="968" height="881" loading="lazy" decoding="async" alt=""><span>The Valley Club</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/indoor.webp" data-name="Indoor games"><img src="assets/brochure/indoor.webp" srcset="assets/gallery/indoor.webp 1000w, assets/brochure/indoor.webp 1500w" sizes="(max-width:860px) 80vw, 62vw" width="1500" height="822" loading="lazy" decoding="async" alt=""><span>Indoor games</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/hall.webp" data-name="Multipurpose hall"><img src="assets/brochure/hall.webp" srcset="assets/gallery/hall.webp 1000w, assets/brochure/hall.webp 1300w" sizes="(max-width:860px) 80vw, 62vw" width="1300" height="720" loading="lazy" decoding="async" alt=""><span>Multipurpose hall</span></button></li>
+<li style="--ar:1.447"><button type="button" data-src="assets/brochure/monsoon.webp" data-name="Monsoon Garden"><img src="assets/brochure/monsoon.webp" srcset="assets/gallery/monsoon.webp 1000w, assets/brochure/monsoon.webp 2000w" sizes="(max-width:860px) 80vw, 62vw" width="2000" height="1382" loading="lazy" decoding="async" alt=""><span>Monsoon Garden</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/mirage.webp" data-name="Mirage Garden"><img src="assets/brochure/mirage.webp" srcset="assets/gallery/mirage.webp 1000w, assets/brochure/mirage.webp 2000w" sizes="(max-width:860px) 80vw, 62vw" width="2000" height="1111" loading="lazy" decoding="async" alt=""><span>Mirage Garden</span></button></li>
+<li style="--ar:1.001"><button type="button" data-src="assets/brochure/trail.webp" data-name="Walking trail"><img src="assets/brochure/trail.webp" srcset="assets/gallery/trail.webp 1000w, assets/brochure/trail.webp 1200w" sizes="(max-width:860px) 80vw, 62vw" width="1200" height="1199" loading="lazy" decoding="async" alt=""><span>Walking trail</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/amphi.webp" data-name="Amphitheatre"><img src="assets/brochure/amphi.webp" srcset="assets/gallery/amphi.webp 1000w, assets/brochure/amphi.webp 1400w" sizes="(max-width:860px) 80vw, 62vw" width="1400" height="713" loading="lazy" decoding="async" alt=""><span>Amphitheatre</span></button></li>
+<li style="--ar:1.620"><button type="button" data-src="assets/brochure/gym.webp" data-name="Outdoor gym"><img src="assets/brochure/gym.webp" srcset="assets/gallery/gym.webp 1000w, assets/brochure/gym.webp 1400w" sizes="(max-width:860px) 80vw, 62vw" width="1400" height="822" loading="lazy" decoding="async" alt=""><span>Outdoor gym</span></button></li>
+</ul></div>
+ <div class="in"><div class="track" aria-hidden="true"><i id="amgo"></i></div></div>
 </div></section>
-<section class="band dev motif" id="developer"><div class="in two">
+<section class="loc" id="location">
+ <div class="mapwrap" id="mappinbox"><div class="stick d3" id="mapbox">
+  <img class="flat" src="assets/location-map.webp" width="2400" height="1698" loading="lazy" alt="Location map from the brochure, showing the roads from Ahmedabad through Sanand to Blue Valley">
+  <canvas id="map3d" role="img" aria-label="3D location map. One route runs from S.P. Ring Road through Telav to Sanand, another from VIP Road through Godhavi. They meet at Sanand, then follow the Nal Sarovar road past Goraj to Blue Valley, near 100 Acres Club."></canvas>
+  <div class="tags only3d" id="maptags" aria-hidden="true"><span class="tag pinned" id="mappin"><img src="assets/brochure/favicon.png" alt="">Blue Valley</span></div>
+  <div class="mapside"><h2>The city within reach, nature next door</h2>
+   <div class="seg only3d" id="mapways" role="group" aria-label="Route"><button type="button" data-way="ring" aria-pressed="true">From S.P. Ring Road</button><button type="button" data-way="vip" aria-pressed="false">Via VIP Road</button></div>
+   <ol class="only3d" id="mapstops" aria-hidden="true"></ol><p class="sr" id="mapsay" role="status"></p>
+   <p class="small mapnote">Not to scale; buildings are illustrative. Dashed roads are proposed and may change. <a href="assets/location-map.webp" target="_blank" rel="noopener">Brochure map</a></p></div>
+ </div></div>
+ <div class="band"><div class="in"><div class="there">
+  <div><h3>How far things are</h3><ul class="dist"><li>100 Acres Club <b>3.5 km</b></li><li>Mankol Chowkdi <b>4.9 km</b></li><li>Semiconductor facilities <b>about 15 km</b></li><li>Ahmedabad <b>about 30 km</b></li></ul>
+  <p>Sanand GIDC has more than 500 industrial units, and Micron, CG Semi and Kaynes Semicon are investing in semiconductor plants in the area.</p>
+  <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=22.9091875,72.2963125" target="_blank" rel="noopener">Get directions</a></div>
+  <iframe class="map" loading="lazy" title="Map showing Blue Valley, Sanand" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30000!2d72.2963125!3d22.9091875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395ebdb83d05bef5%3A0x1747b857f2e4977c!2sBlue%20Valley!5e0!3m2!1sen!2sin"></iframe></div>
+ <div class="near"><div><h3>Everyday needs</h3><p>Aagman Women’s Hospital, SBI Bank, Sanand Police Station, Bharat petrol pump</p></div><div><h3>School</h3><p>Apple Global School</p></div><div><h3>Clubs and golf</h3><p>100 Acres Club, Glade One, Kalhaar Blues &amp; Greens, Gulmohar Greens</p></div><div><h3>Also in The Growth Land</h3><p>Green Valley, Roseville, Silver Woods, Apple Valley</p></div></div>
+</div></div></section>
+<section class="band dev" id="developer"><div class="in two">
  <div><img class="glogo" src="assets/brochure/goyal.webp" width="900" height="221" loading="lazy" alt="Goyal &amp; Co., creating landmarks since 1971. Ahmedabad, Bangalore, Mumbai"><h2>Building since 1971</h2>
  <p class="lead">Goyal &amp; Co. was founded in Ahmedabad by the late Mr. Rampurshottam Goyal. Its work spans apartments, villas, plotted developments, offices and townships in Ahmedabad, Bangalore and Mumbai.</p>
  <div class="stats"><div><b>250+</b>projects delivered</div><div><b>55 years</b>in business</div><div><b>35+ million</b>sq. ft. under development</div><div><b>3.4+ million</b>sq. ft. of commercial space on lease</div></div></div>
  <div class="spec"><h3>What the plot comes with</h3><ul><li>Roadside compound wall, 3 ft above road level</li><li>Internal partition wall, 1.5 ft above original ground level</li><li>Stone or brick masonry wall around the project, 4 ft high</li><li>RCC or paver roads with street lights</li><li>Landscaped entry gate</li><li>Water provision up to each plot from a common source, subject to society rules</li><li><b>Not included:</b> electricity provision to individual plots (common amenities only) and sand filling inside the plot</li></ul></div>
 </div></section>
-<section class="band" id="questions"><div class="in two">
- <div><h2>Before you book</h2><p class="lead">Buying land deserves careful checking. Verify the details yourself before paying anything.</p><img src="assets/brochure/reader.webp" width="700" height="432" loading="lazy" alt="" style="margin-top:28px;width:min(420px,100%)"></div>
+<section class="band faq" id="questions"><div class="in two">
+ <div><h2>Before you book</h2><p class="lead">Buying land deserves careful checking. Verify the details yourself before paying anything.</p></div>
  <div>
  <details open><summary>Is the project RERA registered?</summary><p id="reraText"></p></details>
  <details><summary>What should I check before paying?</summary><p>Ask for the RERA certificate, title documents, the non-agricultural (NA) permission, the approved layout plan and a written cost sheet. Have a property lawyer review them.</p></details>
@@ -120,8 +130,8 @@
  <details><summary>When will it be ready?</summary><p>The announced completion date is August 2028. The date to rely on is the one in the RERA registration and your agreement.</p></details>
  </div>
 </div></section>
-<section class="band enq" id="enquire"><div class="in two">
- <div><img class="build" src="assets/brochure/script-build.webp" width="1000" height="828" loading="lazy" alt="Come build your story"><h2>Walk the land before you decide</h2><p class="lead">Tell us the size you have in mind and when you’d like to come.</p><div class="contact" id="contact"></div><img class="run" src="assets/brochure/runner.webp" width="700" height="512" loading="lazy" alt=""></div>
+<section class="band enq" id="enquire"><img class="dusk" src="assets/brochure/sunset.webp" width="2000" height="1108" loading="lazy" alt=""><div class="in two">
+ <div><h2>Walk the land before you decide</h2><p class="lead">Tell us the size you have in mind and when you’d like to come.</p><div class="contact" id="contact"></div></div>
  <form id="form">
   <label for="name">Name<input id="name" name="name" autocomplete="name" required maxlength="80"></label>
   <label for="phone">Mobile number<input id="phone" name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 \-]{10,16}" title="Enter a 10-digit mobile number"></label>
@@ -133,13 +143,13 @@
 </div></section>
 </main>
 <footer><div class="in">
- <div class="logos"><img src="assets/brochure/logo.webp" width="400" height="615" loading="lazy" alt="Blue Valley"><img src="assets/brochure/goyal.webp" width="900" height="221" loading="lazy" alt="Goyal &amp; Co."></div>
- <p id="who"></p>
+ <div class="logos"><img src="assets/brochure/logo.webp" width="400" height="615" alt="Blue Valley"><img src="assets/brochure/goyal.webp" width="900" height="221" alt="Goyal &amp; Co."></div>
+ <div><p id="who"></p>
  <p>*Prices, specifications and developer figures are from the project brochure. Total area, completion date and distances to Ahmedabad and semiconductor facilities are from the developer’s announcement as reported by The Realty Today; distances to 100 Acres Club and Mankol Chowkdi are from Housiey. All may change.</p>
  <p>Project images are computer-simulated, were sharpened for this website, may include stock images, and are not actual depictions of the project. Nothing here is an offer or a contract. Check all details with the developer at <a href="https://www.goyalco.com" target="_blank" rel="noopener">goyalco.com</a> and on <a href="https://gujrera.gujarat.gov.in" target="_blank" rel="noopener">Gujarat RERA</a>.</p>
- <p><a href="privacy.html">Privacy policy</a></p>
+ <p><a href="privacy.html">Privacy policy</a></p></div>
 </div></footer>
-<dialog id="box" aria-label="Amenity picture"><img id="boximg" alt=""><div class="dl"><p id="boxname"></p><button class="btn alt" id="prev">Previous</button><button class="btn alt" id="next">Next</button><button class="btn" id="close">Close</button></div></dialog>
-<div class="bar" id="bar"><a class="btn" href="#enquire">Plan a site visit</a></div>
-<script src="config.js"></script><script src="script.js"></script><script src="popup.js" defer></script><script src="drive.js" defer></script><script src="scene3d.js" defer></script>
+<dialog id="box" aria-label="Amenity picture"><img id="boximg" alt=""><div class="dl"><p id="boxname"></p><button class="btn line" id="prev">Previous</button><button class="btn line" id="next">Next</button><button class="btn" id="close">Close</button></div></dialog>
+<div class="bar off" id="bar"><a class="btn" href="#enquire">Plan a site visit</a></div>
+<script src="config.js"></script><script src="script.js"></script><script src="popup.js" defer></script><script src="scene3d.js" defer></script>
 </body></html>
