@@ -66,7 +66,7 @@ export function tour({ view, gl, wake, still }) {
   v.paint = (w, h) => {
     if (at < 0) return false; U.sa.value = w / h; gl.render(s, cam);
     const c = U.ca.value, ar = U.ia.value.x, sa = w / h, sx = (sa > ar ? 1 : sa / ar) / (MARGIN * c.z), sy = (sa > ar ? ar / sa : 1) / (MARGIN * c.z), dz = (c.z - 1) * .6;
-    for (const b of pins.children) { const l = b.link, g = l.d - FOCUS, f = (p, m) => (p - m * U.am.value.x * g - .5 * dz * g) / (1 - dz * g), X = (f(l.x, c.x) - .5 - c.x * (1 - sx) * .25) / sx + .5, Y = (f(1 - l.y, c.y) - .5 - c.y * (1 - sy) * .25) / sy + .5; b.style.transform = `translate(${X * canvas.clientWidth}px,${(1 - Y) * canvas.clientHeight}px) translate(-50%,-100%)`; b.hidden = X < .06 || X > .94; }
+    for (const b of pins.children) { const l = b.link, g = l.d - FOCUS, f = (p, m) => (p - m * U.am.value.x * g - .5 * dz * g) / (1 - dz * g), X = (f(l.x, c.x) - .5 - c.x * (1 - sx) * .25) / sx + .5, Y = (f(1 - l.y, c.y) - .5 - c.y * (1 - sy) * .25) / sy + .5; b.style.transform = `translate(${Math.max(66, Math.min(canvas.clientWidth - 66, X * canvas.clientWidth))}px,${(1 - Y) * canvas.clientHeight}px) translate(-50%,-100%)`; b.hidden = X < .06 || X > .94; }
     return true;
   };
   const from = e => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .5) * 2, (.5 - (e.clientY - r.top) / r.height) * 1.4]; };

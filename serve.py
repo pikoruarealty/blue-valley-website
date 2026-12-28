@@ -1,9 +1,12 @@
 # Run the website on this computer:  python serve.py   then open http://localhost:5173
 #
+# To see it on your phone too:  python serve.py --phone   (phone and computer on the same Wi-Fi or hotspot).
+# Anyone on that network can then open it, so use this only on a network you trust.
+#
 # It also sends and checks the OTP for the enquiry popup and saves enquiries in private/leads.csv.
 # To send real SMS, copy settings.example.json to private/settings.json and fill it in. Until then the
 # site is in test mode: the code is shown on screen, and only in a browser on this same computer.
-import csv, datetime, functools, gzip, hashlib, hmac, http.server, json, os, re, secrets, sys, threading, time
+import csv, datetime, functools, gzip, hashlib, hmac, http.server, json, os, re, secrets, socket, sys, threading, time
 import urllib.error, urllib.parse, urllib.request
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
@@ -251,4 +254,12 @@ class Server(http.server.ThreadingHTTPServer):
 if __name__ == "__main__":
     ready = (settings().get("sms") or {}).get("authkey")
     print(f"Open http://localhost:{PORT}  (Ctrl+C to stop).", "OTP: real SMS." if ready else "OTP: test mode, code shown on this computer only.", flush=True)
-    Server(("127.0.0.1", PORT), functools.partial(Handler, directory=FOLDER)).serve_forever()
+    phone = "--phone" in sys.argv
+    if phone:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:  # which of this computer's addresses the network uses; nothing is sent
+            try:
+                s.connect(("192.0.2.1", 9))
+                print(f"On your phone: http://{s.getsockname()[0]}:{PORT}", flush=True)
+            except OSError:
+                print("No network found. Connect to Wi-Fi first.", flush=True)
+    Server(("0.0.0.0" if phone else "127.0.0.1", PORT), functools.partial(Handler, directory=FOLDER)).serve_forever()

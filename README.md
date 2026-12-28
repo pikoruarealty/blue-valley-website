@@ -10,7 +10,9 @@ You need Python 3.
 
     python serve.py
 
-Then open http://localhost:5173. Opening `index.html` directly shows the pages, but OTP and enquiries need the server.
+Then open http://localhost:5173. To see it on your phone, run `python serve.py --phone` and open the address it prints. The phone and computer must be on the same Wi-Fi or hotspot, and anyone on that network can open it. The popup's OTP test mode works only on the computer.
+
+Opening `index.html` directly shows the pages, but OTP and enquiries need the server.
 
 ## Set it up
 
