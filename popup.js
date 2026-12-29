@@ -31,12 +31,17 @@
     const fail = (f, text, field) => { f.querySelector('.perr').textContent = text; f.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid')); if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } if (text) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); } };
     const call = async (path, body) => {
       let r; try { if (location.protocol === 'file:') throw 0; r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(20000) }); if (!(r.headers.get('content-type') || '').includes('json')) throw 0; return await r.json(); }
-      catch { return { ok: false, error: 'We could not reach the server, so nothing was sent.' + (S.phone ? ' Please call ' + S.phone + '.' : ' Check your connection and try again.') }; } };
+      catch { return { ok: false, down: true, error: 'We could not reach the server, so nothing was sent.' + (S.phone ? ' Please call ' + S.phone + '.' : ' Check your connection and try again.') }; } };
     const work = async (f, label, fn) => { if (busy) return; busy = true; const b = f.querySelector('.btn'), t = b.textContent; b.disabled = true; b.textContent = label; try { await fn(); } finally { busy = false; b.disabled = false; b.textContent = t; } };
     const count = s => { const b = q('.pagain'), end = now() + s * 1000; clearInterval(tick); const f = () => { const l = Math.ceil((end - now()) / 1000); b.disabled = l > 0; b.textContent = l > 0 ? `Send a new code in ${l} s` : 'Send a new code'; if (l <= 0) clearInterval(tick); }; f(); tick = setInterval(f, 500); };
     const paint = () => { const v = code.value = code.value.replace(/\D/g, '').slice(0, 6); cells.forEach((c, i) => { c.textContent = v[i] || ''; c.className = v[i] ? 'on' : i === v.length ? 'at' : ''; }); };
+    const viaChat = () => { // no code server here (for example on a plain web host): the visitor sends the details on WhatsApp instead
+      if (two.hidden === false) step(one); const a = document.createElement('a'), b = one.querySelector('.btn'); a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://wa.me/' + S.whatsapp; a.textContent = 'Send on WhatsApp'; b.replaceWith(a); one.querySelector('.perr').textContent = 'We cannot send a code right now. Please send your details on WhatsApp.';
+      a.onclick = e => { const bad = local(); if (bad) { e.preventDefault(); return fail(one, ...bad); } a.href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(`Blue Valley enquiry\nName: ${one.elements.name.value.trim()}\nMobile: ${one.phone.value}\nPlot size: ${one.plot_size.value}`); keep('done', 1); setTimeout(shut, 400); }; a.focus();
+    };
     const send = async from => {
       const r = await call('/api/otp/send', { name: one.elements.name.value, phone: one.phone.value, plot_size: one.plot_size.value, consent: one.consent.checked }); if (over) return;
+      if (r.down && S.whatsapp) return viaChat();
       if (!r.ok) { fail(from, r.error, from === one && r.field ? one.elements[r.field] : null); if (r.wait && from === two) count(r.wait); return; }
       id = r.id; code.value = ''; paint(); fail(one, ''); fail(two, ''); q('.pto').textContent = (r.test_code ? 'For +91 ' : 'Sent by SMS to +91 ') + one.phone.value.replace(/\D/g, '').slice(-10);
       q('.ptest').hidden = !r.test_code; q('.ptest').textContent = r.test_code ? `Test mode: no SMS was sent. The code is ${r.test_code}` : ''; if (two.hidden) step(two); count(r.wait); code.focus();
@@ -50,7 +55,7 @@
     const local = () => { // check here first so mistakes show at once
       const n = one.phone.value.replace(/\D/g, ''), p = n.length > 10 ? n.replace(/^(0091|91|0)/, '') : n;
       if (one.elements.name.value.trim().length < 2) return ['Please enter your name.', one.elements.name]; if (!/^[6-9]\d{9}$/.test(p)) return ['Enter a 10-digit Indian mobile number.', one.phone]; if (!one.consent.checked) return ['Please tick the box so we may contact you.', one.consent]; };
-    one.onsubmit = e => { e.preventDefault(); const bad = local(); if (bad) return fail(one, ...bad); work(one, 'Sending…', () => send(one)); };
+    one.onsubmit = e => { e.preventDefault(); if (!one.querySelector('button.btn')) return one.querySelector('a.btn').click(); const bad = local(); if (bad) return fail(one, ...bad); work(one, 'Sending…', () => send(one)); };
     two.onsubmit = e => { e.preventDefault(); check(); };
     code.oninput = () => { paint(); if (code.value.length === 6) check(); }; q('.pagain').onclick = () => work(two, 'Please wait…', () => send(two)); q('.pback').onclick = () => { if (!busy) { step(one); one.phone.focus(); } };
     const shut = () => { if (over) return; over = true; clearInterval(tick); if (!keep('done')) { visit('shut', 1); keep('shut', now()); } d.classList.add('out'); const end = () => { if (d.open) d.close(); d.remove(); document.documentElement.classList.remove('held'); document.body.style.paddingRight = ''; }; matchMedia('(prefers-reduced-motion: reduce)').matches ? end() : setTimeout(end, 280); };

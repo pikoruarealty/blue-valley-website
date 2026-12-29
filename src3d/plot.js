@@ -270,7 +270,7 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
   for (const m of MIX) { m.env = envFor(blendLight(m.i / 6)); await nap(); }
   // [scroll position, x, y, z, radius, yaw, pitch, build, garden, evening, sideways shift, shift on phones]
   const KEYS = [
-    [0, -4.2, 3.9, -6, 10.4, .42, .07, 1, 1, 1, -.2, .13], [.05, -4.2, 3.9, -6, 10.6, .46, .1, 1, 1, .95, -.2, .13], [.19, -1, 0, -1, 14.5, .78, .6, 0, 0, .12, -.17, .14], [.27, -2, 0, -2, 13.5, .7, .54, 0, 0, 0, -.17, .14],
+    [0, -.5, 0, -.5, 19, 1, .95, 0, 0, 0, -.17, .14], [.19, -1, 0, -1, 14.5, .78, .6, 0, 0, 0, -.17, .14], [.27, -2, 0, -2, 13.5, .7, .54, 0, 0, 0, -.17, .14],
     [.42, -4.4, 2.6, -6.5, 11, .5, .3, .5, 0, 0, -.2, .14], [.58, -4.4, 3.6, -6.5, 10.4, .3, .17, 1, .02, .05, -.2, .14], [.76, -1.5, .6, -.5, 13.6, .52, .46, 1, 1, .2, -.17, .14], [.92, -4.2, 3.5, -5, 8.6, .27, .05, 1, 1, 1, -.2, .13], [1, -4.2, 3.3, -5, 7.7, .22, .035, 1, 1, 1, -.2, .13]];
   // speed of the camera at each point, chosen so it glides through without stopping or overshooting
   const SLOPE = KEYS.map((k, i) => k.map((v, j) => { const a = KEYS[i - 1], b = KEYS[i + 1]; if (!a || !b) return 0; const l = (v - a[j]) / (k[0] - a[0]), r = (b[j] - v) / (b[0] - k[0]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); }));

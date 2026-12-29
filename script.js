@@ -68,7 +68,7 @@ const state = {}, set = (k, v, fn) => { if (state[k] !== v) { state[k] = v; fn(v
 const look = () => {
   const y = scrollY, end = box.story + box.long - y, flat = plain(), p = flat ? 0 : clamp((y - box.story) / Math.max(1, box.long - box.view));
   beats.forEach((b, i) => { const on = flat || p >= +b.dataset.from && p < +b.dataset.to, gone = !on && p >= +b.dataset.to; set('beat' + i, on ? 1 : gone ? 2 : 0, () => { b.classList.toggle('on', on); b.classList.toggle('gone', gone); b.inert = !on; }); });
-  set('p', p.toFixed(3), v => { bead.style.transform = `scaleY(${v})`; }); set('cue', p > .02, v => $('cue').classList.toggle('off', v));
+  set('p', p.toFixed(3), v => { bead.style.transform = `scaleY(${v})`; }); set('sky', flat ? 1 : +clamp(1 - (p - .05) / .075).toFixed(3), v => { $('storybox').style.setProperty('--sky', v); $('storybox').style.setProperty('--rise', (1 + (1 - v) * .16 + p).toFixed(3)); }); set('cue', p > .02, v => $('cue').classList.toggle('off', v));
   set('over', end > 90, v => $('top').classList.toggle('over', v)); set('bar', end > innerHeight * .4 || box.enq - y < innerHeight, v => $('bar').classList.toggle('off', v));
   if (pinned) { goal = clamp((y - box.amen) / Math.max(1, far)) * far; if (goal !== slid && !tick) tick = requestAnimationFrame(slide); }
 };
@@ -77,6 +77,8 @@ rail.onscroll = () => { if (!pinned) turn(rail.scrollLeft); };
 row.addEventListener('focusin', e => { if (!pinned || !e.target.matches(':focus-visible')) return; rail.scrollLeft = 0; const i = cards.indexOf(e.target.closest('li')); scrollTo({ top: scrollY + amen.getBoundingClientRect().top + Math.max(0, Math.min(far, spots[i] - rail.clientWidth / 2)), behavior: 'instant' }); }); // keyboard users see the card they are on
 addEventListener('scroll', look, { passive: true }); let size = 0; new ResizeObserver(() => { const k = innerWidth * 1e4 + (wide.matches ? innerHeight : 0) + row.scrollWidth; if (k !== size) { size = k; measure(); } }).observe(rail); addEventListener('resize', () => { if (wide.matches) measure(); }); calm.addEventListener('change', measure); addEventListener('no3d', measure); measure(); if (!pinned) turn(0);
 { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); (async () => { for (const i of row.querySelectorAll('img')) { i.loading = 'eager'; await i.decode().catch(() => {}); await new Promise(r => setTimeout(r, 30)); } })(); } }, { rootMargin: '2600px' }); io.observe(amen); } // the row loads one picture at a time, well before it is reached
+const WANT = { eoi: 'Refundable EOI', visit: 'Site visit', cost: 'Cost sheet' };
+document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click', () => { $('topic').value = WANT[a.dataset.want]; }));
 // Asking about a size carries that size into the form
 $('ask').onclick = () => { $('want').value = fmt(+$('range').value) + ' sq. yd.'; };
 
@@ -95,7 +97,7 @@ $('form').onsubmit = async e => {
     } catch { msg.textContent = 'Your enquiry was not sent. Please try again' + (S.phone ? ' or call ' + S.phone : '') + '.'; }
     $('send').disabled = false;
   } else if (S.whatsapp) {
-    const t = `Blue Valley enquiry\nName: ${data.get('name')}\nMobile: ${data.get('phone')}\nPlot size: ${data.get('plot_size')}\nVisit date: ${data.get('visit_date') || 'Flexible'}`;
+    const t = `Blue Valley enquiry\nName: ${data.get('name')}\nMobile: ${data.get('phone')}\nPlot size: ${data.get('plot_size')}\nInterested in: ${data.get('interest')}\nVisit date: ${data.get('visit_date') || 'Flexible'}`;
     window.open('https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
     msg.textContent = 'WhatsApp should have opened with your details. Press send there to finish.'; window.bvEnquired?.();
   } else { // serve.py saves it in private/leads.csv
