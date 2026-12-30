@@ -1,60 +1,57 @@
 // The plot explorer: a villa, garden and street built to scale in metres, lit like an architect's rendering.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paint } from './paint.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-const $ = s => document.querySelector(s), rest = ms => new Promise(r => setTimeout(r, ms)), pace = { busy: () => -1e4 }, nap = async () => { await rest(12); for (let i = 0; i < 60 && performance.now() - pace.busy() < 160; i++) await rest(50); }, // heavy steps wait for a pause in scrolling, up to 3 s
+const $ = s => document.querySelector(s), rest = ms => new Promise(r => setTimeout(r, ms)), pace = { busy: () => -1e4 }, nap = async () => { await rest(0); while (patience > 0 && performance.now() - pace.busy() < 160) { patience -= 40; await rest(40); } }, // heavy steps wait for a pause in scrolling, but not for ever
    { PI, sin, cos, abs, min, max, sqrt, floor } = Math;
 const small = matchMedia('(pointer: coarse)').matches; // phones and tablets: lighter shadows and stills
-let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
+let patience = 2500, seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
 
-// ---------- textures, drawn here so nothing has to be downloaded ----------
-const sheet = (s, fn) => { const c = document.createElement('canvas'); c.width = c.height = s; fn(c.getContext('2d', { willReadFrequently: true }), s); return c; };
-const tile = (c, colour = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (colour) t.colorSpace = T.SRGBColorSpace; return t; };
-const speckle = (g, s, n, cols, a, r0, r1) => { for (let i = 0; i < n; i++) { g.globalAlpha = a * rnd(); g.fillStyle = cols[floor(rnd() * cols.length)]; const x = rnd() * s, y = rnd() * s, r = rr(r0, r1); for (const dx of [0, -s, s]) for (const dy of [0, -s, s]) { if (x + dx < -r || x + dx > s + r || y + dy < -r || y + dy > s + r) continue; g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); } } g.globalAlpha = 1; };
-const bumps = (c, k) => { // height picture to normal map
-  const s = c.width, a = c.getContext('2d').getImageData(0, 0, s, s).data, o = document.createElement('canvas'); o.width = o.height = s; const g = o.getContext('2d'), d = g.createImageData(s, s), h = (x, y) => a[(((y + s) % s) * s + (x + s) % s) * 4] / 255;
-  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const dx = (h(x - 1, y) - h(x + 1, y)) * k, dy = (h(x, y + 1) - h(x, y - 1)) * k, l = 1 / sqrt(dx * dx + dy * dy + 1), i = (y * s + x) * 4; d.data[i] = (dx * l * .5 + .5) * 255; d.data[i + 1] = (dy * l * .5 + .5) * 255; d.data[i + 2] = (l * .5 + .5) * 255; d.data[i + 3] = 255; }
-  g.putImageData(d, 0, 0); return tile(o, false);
-};
-const grid = (cols, rows, off, joint, bg, paint) => (g, s) => { g.fillStyle = bg; g.fillRect(0, 0, s, s); const w = s / cols, h = s / rows; for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) { const x = c * w + (r % 2) * off * w; seed = 101 + r * 977 + ((c + cols) % cols) * 3571; rnd(); rnd(); g.fillStyle = paint(); g.fillRect(x + joint / 2, r * h + joint / 2, w - joint, h - joint); if (x + w > s) g.fillRect(x - s + joint / 2, r * h + joint / 2, w - joint, h - joint); } };
-const hsl = (h, s, l) => `hsl(${h} ${s}% ${l}%)`, grey = () => { const v = rr(200, 250) | 0; return `rgb(${v},${v},${v})`; };
+// ---------- surfaces: painted by paint.js in a worker, filled in when they arrive ----------
+const pics = {}, tile = name => { const t = pics[name] = new T.DataTexture(null, 1, 1); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = t.flipY = true; t.anisotropy = 4; if (!name.endsWith('N')) t.colorSpace = T.SRGBColorSpace; return t; };
+const fill = ([name, s, data]) => { const t = pics[name]; t.image = { data, width: s, height: s }; t.needsUpdate = true; };
+const painted = async () => { const all = await window.PAINT; if (all) all.forEach(fill); else for (const p of paint()) { fill(p); await nap(); } }; // no worker here: paint on the page, a piece at a time
 
 const T0 = n => { (window.__steps ||= []).push([n, Math.round(performance.now())]); };
 export async function plot({ gl, view, wake, still, orbit, busy }) {
-  pace.busy = busy; await nap();
+  pace.busy = busy; const pictures = painted(); pictures.catch(() => {});
   T0('start');
   // Every solid shares one shader and every plant another (blank textures fill the gaps), because each extra shader costs up to a second on laptop graphics.
   const flat1 = (r, g, b, c) => { const x = new T.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); if (c) x.colorSpace = T.SRGBColorSpace; x.needsUpdate = true; return x; }, white = flat1(255, 255, 255, true), level = flat1(128, 128, 255);
   const M = {}, std = o => new T.MeshStandardMaterial({ roughness: .85, map: white, normalMap: level, ...o }), size = {};
   const mat = (name, m, metres = 1) => { M[name] = m; size[name] = metres; };
-  { const c = sheet(512, grid(8, 24, .5, 3.4, '#8d7a6c', () => hsl(rr(9, 14), rr(46, 55), rr(33, 40)))), g = c.getContext('2d'); speckle(g, 512, 1500, ['#5a2317', '#c9785c', '#3e1a12'], .22, .5, 2.4);
-    mat('brick', std({ map: tile(c), normalMap: bumps(sheet(512, grid(8, 24, .5, 3.4, '#666', grey)), 1.6), roughness: .92 }), 2.4); } await nap();
-  { const c = sheet(256, (g, s) => { g.fillStyle = '#e4d6bf'; g.fillRect(0, 0, s, s); speckle(g, s, 1400, ['#fff6e2', '#cbbda4', '#d9caaf'], .12, 1, 11); }); mat('wall', std({ map: tile(c), roughness: .95 }), 4); mat('room', std({ map: M.wall.map, emissive: '#ffbe73', emissiveIntensity: .16 }), 4); }
-  { const c = sheet(256, (g, s) => { g.fillStyle = '#aba598'; g.fillRect(0, 0, s, s); speckle(g, s, 1400, ['#cdc8ba', '#8e887b', '#bab4a5'], .2, .6, 8); }); mat('slab', std({ map: tile(c), roughness: .8 }), 3); }
-  { const wood = (h, sat, l) => sheet(512, (g, s) => { grid(1, 12, 0, 4, '#1c120b', () => hsl(rr(h - 3, h + 4), rr(sat - 6, sat + 6), rr(l - 5, l + 6)))(g, s); for (let i = 0; i < 700; i++) { g.globalAlpha = .16 * rnd(); g.fillStyle = rnd() > .4 ? '#1d0f06' : '#ffdcae'; g.fillRect(rnd() * s, rnd() * s, rr(60, 320), rr(.6, 1.8)); } g.globalAlpha = 1; });
-    const n = bumps(sheet(512, grid(1, 12, 0, 5, '#333', grey)), 1.8); mat('deck', std({ map: tile(wood(27, 26, 43)), normalMap: n, roughness: .72 }), 1.8); mat('wood', std({ map: tile(wood(24, 42, 34)), normalMap: n, roughness: .55 }), 1.5); } await nap();
-  { const c = sheet(512, grid(10, 20, .5, 3, '#6f675b', () => hsl(rr(26, 36), rr(8, 15), rr(52, 63)))); speckle(c.getContext('2d'), 512, 900, ['#fff', '#4d463c'], .12, .6, 3); mat('paver', std({ map: tile(c), normalMap: bumps(sheet(512, grid(10, 20, .5, 4, '#555', grey)), 1.4) }), 2.4); }
-  { const c = sheet(512, (g, s) => { g.fillStyle = '#6b6863'; g.fillRect(0, 0, s, s); speckle(g, s, 6000, ['#8d8982', '#4b4945', '#a19c92'], .4, .5, 1.6); speckle(g, s, 60, ['#57544f', '#7d7a74'], .14, 20, 70); }); mat('road', std({ map: tile(c), roughness: .93 }), 7); } await nap();
-  { const lawn = (a, n) => sheet(512, (g, s) => { g.fillStyle = a[0]; g.fillRect(0, 0, s, s); speckle(g, s, 90, a, .2, 25, 80); for (let i = 0; i < n; i++) { g.globalAlpha = rr(.1, .5); g.strokeStyle = a[floor(rnd() * a.length)]; g.lineWidth = rr(.6, 1.5); const x = rnd() * s, y = rnd() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-5, 5), y + rr(-8, 8)); g.stroke(); } g.globalAlpha = 1; });
-    mat('lawn', std({ map: tile(lawn(['#5b7a33', '#6f8f3f', '#4a692b', '#86a04f'], 14000)), roughness: 1 }), 5); await nap(); mat('field', std({ map: tile(lawn(['#77853f', '#8a9549', '#67783a', '#a3a35c', '#5e7136'], 12000)), roughness: 1 }), 16); } await nap();
-  { const h = sheet(256, (g, s) => { g.fillStyle = '#777'; g.fillRect(0, 0, s, s); speckle(g, s, 260, ['#fff', '#000'], .1, 10, 34); }); const c = sheet(256, (g, s) => { grid(16, 16, 0, 1.4, '#a9dbe2', () => hsl(rr(188, 197), rr(48, 62), rr(38, 49)))(g, s); }); mat('water', std({ map: tile(c), normalMap: bumps(h, 5), roughness: .05, metalness: .12, envMapIntensity: 1.5 }), 3); }
-  { const c = sheet(256, (g, s) => { // a spray of leaves on a clear ground, tinted per plant
-      for (let i = 0; i < 74; i++) { const a = rnd() * 7, r = sqrt(rnd()) * s * .41, x = s / 2 + cos(a) * r, y = s / 2 + sin(a) * r, l = rr(15, 27), v = rr(130, 250) | 0; g.save(); g.translate(x, y); g.rotate(a + rr(-1, 1)); g.fillStyle = `rgb(${v},${v},${v * .86 | 0})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * .55, l, 0); g.quadraticCurveTo(0, l * .55, -l, 0); g.fill(); g.restore(); } });
-    const f = sheet(256, (g, s) => { g.lineWidth = 5; g.strokeStyle = '#cfcf9c'; g.beginPath(); g.moveTo(0, s / 2); g.lineTo(s, s / 2); g.stroke(); for (let i = 4; i < s; i += 6.5) for (const d of [-1, 1]) { const l = s * .47 * sin(PI * (.16 + .8 * i / s)) + 10, v = rr(150, 245) | 0; g.strokeStyle = `rgb(${v},${v},${v * .8 | 0})`; g.lineWidth = rr(3, 5); g.beginPath(); g.moveTo(i, s / 2); g.quadraticCurveTo(i + 14, s / 2 + d * l * .5, i + 34, s / 2 + d * l); g.stroke(); } });
-    const plant = c => { const m = std({ map: c ? tile(c) : white, alphaTest: .34, side: T.DoubleSide, roughness: .8, envMapIntensity: .8 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; };
-    mat('leaf', plant(c)); mat('frond', plant(f)); mat('blade', plant()); mat('bark', plant()); M.bark.color.set('#6b5644'); M.blade.roughness = 1; }
+  mat('brick', std({ map: tile('brick'), normalMap: tile('brickN'), roughness: .92 }), 2.4);
+  mat('wall', std({ map: tile('wall'), roughness: .95 }), 4); mat('room', std({ map: M.wall.map, emissive: '#ffbe73', emissiveIntensity: .16 }), 4); mat('slab', std({ map: tile('slab'), roughness: .8 }), 3);
+  mat('deck', std({ map: tile('deck'), normalMap: tile('woodN'), roughness: .72 }), 1.8); mat('wood', std({ map: tile('wood'), normalMap: M.deck.normalMap, roughness: .55 }), 1.5);
+  mat('paver', std({ map: tile('paver'), normalMap: tile('paverN') }), 2.4); mat('road', std({ map: tile('road'), roughness: .93 }), 7); mat('lawn', std({ map: tile('lawn'), roughness: 1 }), 5); mat('field', std({ map: tile('field'), roughness: 1 }), 16);
+  mat('water', std({ map: tile('water'), normalMap: tile('waterN'), roughness: .05, metalness: .12, envMapIntensity: 1.5 }), 3); mat('oak', std({ map: tile('oak'), roughness: .42 }), 2.6);
+  { const plant = c => { const m = std({ map: c ? tile(c) : white, alphaTest: .34, side: T.DoubleSide, roughness: .8, envMapIntensity: .8 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; };
+    mat('leaf', plant('leaf')); mat('frond', plant('frond')); mat('blade', plant()); mat('bark', plant()); M.bark.color.set('#6b5644'); M.blade.roughness = 1; }
    mat('dark', std({ color: '#26282a', roughness: .45, metalness: .5 })); mat('slat', std({ color: '#3a322d', roughness: .7 })); mat('white', std({ color: '#efe9dd', roughness: .8 })); mat('cloth', std({ color: '#59646b', roughness: 1 })); mat('soft', std({ color: '#d9cdb8', roughness: 1 }));
   mat('glass', std({ color: '#c3d3d8', roughness: .03, metalness: .85, transparent: true, opacity: .34, envMapIntensity: 1.3, depthWrite: false }));
   mat('lamp', std({ color: '#fff2d8', emissive: '#ffc77a', emissiveIntensity: 1.6 })); mat('solar', std({ color: '#10203a', roughness: .16, metalness: .6 }));
   mat('paint', std({ color: '#dfe2e1', roughness: .22, metalness: .25, envMapIntensity: 1.35 })); mat('tint', std({ color: '#0c1114', roughness: .06, metalness: .55 })); mat('rubber', std({ color: '#141414', roughness: .9 })); mat('alloy', std({ color: '#b9bdc0', roughness: .3, metalness: .9 }));
   mat('acrylic', std({ color: '#2e6f8f', roughness: .85 })); mat('apron', std({ color: '#3f7a4c', roughness: .9 })); mat('line', std({ color: '#f6f6f0', roughness: .8 })); mat('net', std({ depthWrite: false, color: '#1b2226', transparent: true, opacity: .5, roughness: 1 }));
-
-  { const c = sheet(512, grid(3, 9, .5, 2, '#8a6a48', () => hsl(rr(29, 34), rr(34, 42), rr(58, 67)))), g = c.getContext('2d'); for (let i = 0; i < 900; i++) { g.globalAlpha = .1 * rnd(); g.fillStyle = rnd() > .5 ? '#6b4a2a' : '#fff0d6'; g.fillRect(rnd() * 512, rnd() * 512, rr(40, 200), rr(.6, 1.6)); } mat('oak', std({ map: tile(c), roughness: .42 }), 2.6); }
-  { const weave = sheet(128, (g, s) => { g.fillStyle = '#888'; g.fillRect(0, 0, s, s); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { g.fillStyle = (x + y) % 2 ? '#d8d8d8' : '#4a4a4a'; g.fillRect(x * 4, y * 4, 3.4, 3.4); } }), n = bumps(weave, .9); mat('linen', std({ color: '#cfc5b4', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35); mat('navy', std({ color: '#1d4a68', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35); mat('rust', std({ color: '#b4623f', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35);
-    const c = sheet(256, (g, s) => { g.fillStyle = '#e6dcc9'; g.fillRect(0, 0, s, s); g.strokeStyle = '#d2c3a8'; g.lineWidth = 3; for (let i = -4; i < 9; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64 + 256, 256); g.moveTo(i * 64, 256); g.lineTo(i * 64 + 256, 0); g.stroke(); } }); mat('rug', std({ map: tile(c), normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), 1.1); }
-  { const c = sheet(512, (g, s) => { g.fillStyle = '#eceae5'; g.fillRect(0, 0, s, s); for (let i = 0; i < 26; i++) { g.globalAlpha = rr(.08, .35); g.strokeStyle = '#8f8c88'; g.lineWidth = rr(.6, 3); let x = rnd() * s, y = rnd() * s; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += rr(-20, 70); y += rr(-30, 60); g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; }); mat('marble', std({ map: tile(c), roughness: .16 }), 2.2);
-    const a = sheet(256, (g, s) => { g.fillStyle = '#f1dfc2'; g.fillRect(0, 0, s, s); g.fillStyle = '#e8b05a'; g.beginPath(); g.arc(s * .62, s * .36, 40, 0, 7); g.fill(); ['#8fc1dc', '#5fa4c8', '#0d466e'].forEach((q, i) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, s); for (let x = 0; x <= s; x += 8) g.lineTo(x, s * (.56 + i * .13) + sin(x / 40 + i * 2) * 15); g.lineTo(s, s); g.fill(); }); }); mat('art', std({ map: tile(a) }), 1.2); mat('ceil', std({ color: '#e9e2d6', roughness: 1, emissive: '#fff0dc', emissiveIntensity: .3 })); mat('screen', std({ color: '#0b0d0f', roughness: .12, metalness: .3 })); mat('steel', std({ color: '#a9adaf', roughness: .28, metalness: .9 })); mat('sand', std({ color: '#e2cb98', roughness: 1 })); mat('clay', std({ color: '#b9683f', roughness: .9 })); mat('blue', std({ color: '#2f74a0', roughness: .5 })); mat('sun', std({ color: '#e8b05a', roughness: .5 })); }
-  T0('textures'); await nap();
+  { const n = tile('weaveN'); mat('linen', std({ color: '#cfc5b4', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35); mat('navy', std({ color: '#1d4a68', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35); mat('rust', std({ color: '#b4623f', normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), .35);
+    mat('rug', std({ map: tile('rug'), normalMap: n, normalScale: new T.Vector2(.28, .28), roughness: 1 }), 1.1); }
+  mat('marble', std({ map: tile('marble'), roughness: .16 }), 2.2);
+  mat('art', std({ map: tile('art') }), 1.2); mat('ceil', std({ color: '#e9e2d6', roughness: 1, emissive: '#fff0dc', emissiveIntensity: .3 })); mat('screen', std({ color: '#0b0d0f', roughness: .12, metalness: .3 })); mat('steel', std({ color: '#a9adaf', roughness: .28, metalness: .9 })); mat('sand', std({ color: '#e2cb98', roughness: 1 })); mat('clay', std({ color: '#b9683f', roughness: .9 })); mat('blue', std({ color: '#2f74a0', roughness: .5 })); mat('sun', std({ color: '#e8b05a', roughness: .5 }));
+  // ---------- scene ----------
+  let mode = 'villa'; const s = new T.Scene(), DAY = { sun: '#ffe2b8', power: 4.6, dir: [-.62, .72, .52], amb: 1.05, top: '#3f86c8', mid: '#9cc9e8', low: '#f3e6cf', fog: '#d3dad0', glow: .3, lamp: 1.4, skyc: '#cfe2f5', skyp: 2.9, exp: 1.02, pt: 0 }, EVE = { sun: '#ff9a55', power: 2.1, dir: [-.86, .3, .42], amb: .62, top: '#27406f', mid: '#8a86ac', low: '#ffb27a', fog: '#8d7d88', glow: 1.15, lamp: 5, skyc: '#a9aede', skyp: 1.6, exp: 1.3, pt: 16 };
+  const domeMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() }, g: { value: new T.Color('#6d7447') }, sun: { value: new T.Vector3() }, sc: { value: new T.Color() }, fg: { value: new T.Color() }, env: { value: 0 } },
+    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,g,sun,sc,fg;uniform float env;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){vec3 v=normalize(d);float y=v.y;vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.85,y));vec2 q=v.xz/(max(y,.02)+.12)*1.7;float m=n(q)*.55+n(q*2.3)*.28+n(q*5.1)*.17;k=mix(k,mix(vec3(1.),c,.35),smoothstep(.5,.85,m)*.6*smoothstep(.02,.2,y));float s=max(dot(v,sun),0.);k+=sc*(pow(s,40.)*.5+pow(s,900.)*9.*env);k=mix(k,mix(fg,g,env),smoothstep(0.,-.04,y));gl_FragColor=vec4(k,1.);}` });
+  const dome = new T.Mesh(new T.SphereGeometry(900, 32, 24), domeMat); dome.frustumCulled = false; dome.renderOrder = -1; s.add(dome);
+  const compiled = (scene, cam, rt, like = null) => { gl.setRenderTarget(rt); const p = gl.compileAsync(scene, cam, like); gl.setRenderTarget(null); return Promise.race([p, new Promise(r => setTimeout(r, 6000))]); }; // never wait for ever
+  const pm = new T.PMREMGenerator(gl), skyReady = (async () => { pm._setSize(256); const t = pm._allocateTargets(), e = new T.Scene(); e.add(new T.Mesh(pm._lodPlanes[0], pm._blurMaterial), new T.Mesh(new T.SphereGeometry(50, 32, 24), domeMat)); await compiled(e, new T.PerspectiveCamera(), t); t.dispose(); })();
+  const envFor = L => { const e = new T.Scene(), m = domeMat.clone(); paintSky(m, L, 1); e.add(new T.Mesh(new T.SphereGeometry(50, 32, 24), m)); return pm.fromScene(e, 0, .1, 100).texture; };
+  const paintSky = (m, L, env) => { const u = m.uniforms; u.a.value.set(L.top); u.b.value.set(L.mid); u.c.value.set(L.low); u.fg.value.set(L.fog); u.sc.value.set(L.sun); u.sun.value.set(...L.dir).normalize(); u.env.value = env; };
+  const sun = new T.DirectionalLight(), sky = new T.DirectionalLight(), lamps = [new T.PointLight('#ffb765', 0, 17, 1.6)];
+  for (const [l, r, m] of [[sun, 32, small ? 1536 : 2048], [sky, 30, small ? 768 : 1024]]) { l.castShadow = true; l.shadow.mapSize.set(m, m); l.shadow.normalBias = .05; l.shadow.bias = -.0006; Object.assign(l.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 190 }); s.add(l); } sky.shadow.autoUpdate = false; sky.shadow.needsUpdate = true; s.add(...lamps);
+  s.fog = new T.Fog('#fff', 85, 420);
+  T0('scene');
   // ---------- shapes, merged by material ----------
   class Kit {
     constructor() { this.p = {}; this.m = new T.Matrix4(); }
@@ -166,20 +163,13 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
   const forest = (list, cast) => { const g = new T.Group(); g.add(many(farKind[0], M.leaf, list, cast), many(farKind[1], M.bark, list.map(l => [...l.slice(0, 4), '#fff']), cast)); return g; };
 
   T0('plants');
-  // ---------- scene ----------
-  let mode = 'villa'; const s = new T.Scene(), DAY = { sun: '#ffe2b8', power: 4.6, dir: [-.62, .72, .52], amb: 1.05, top: '#3f86c8', mid: '#9cc9e8', low: '#f3e6cf', fog: '#d3dad0', glow: .3, lamp: 1.4, skyc: '#cfe2f5', skyp: 2.9, exp: 1.02, pt: 0 }, EVE = { sun: '#ff9a55', power: 2.1, dir: [-.86, .3, .42], amb: .62, top: '#27406f', mid: '#8a86ac', low: '#ffb27a', fog: '#8d7d88', glow: 1.15, lamp: 5, skyc: '#a9aede', skyp: 1.6, exp: 1.3, pt: 16 };
-  const domeMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() }, g: { value: new T.Color('#6d7447') }, sun: { value: new T.Vector3() }, sc: { value: new T.Color() }, fg: { value: new T.Color() }, env: { value: 0 } },
-    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,g,sun,sc,fg;uniform float env;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-    void main(){vec3 v=normalize(d);float y=v.y;vec3 k=mix(c,b,smoothstep(0.,.22,y));k=mix(k,a,smoothstep(.15,.85,y));vec2 q=v.xz/(max(y,.02)+.12)*1.7;float m=n(q)*.55+n(q*2.3)*.28+n(q*5.1)*.17;k=mix(k,mix(vec3(1.),c,.35),smoothstep(.5,.85,m)*.6*smoothstep(.02,.2,y));float s=max(dot(v,sun),0.);k+=sc*(pow(s,40.)*.5+pow(s,900.)*9.*env);k=mix(k,mix(fg,g,env),smoothstep(0.,-.04,y));gl_FragColor=vec4(k,1.);}` });
-  const dome = new T.Mesh(new T.SphereGeometry(900, 32, 24), domeMat); dome.frustumCulled = false; dome.renderOrder = -1; s.add(dome);
-  const compiled = (scene, cam, rt, like = null) => { gl.setRenderTarget(rt); const p = gl.compileAsync(scene, cam, like); gl.setRenderTarget(null); return Promise.race([p, new Promise(r => setTimeout(r, 6000))]); }; // never wait for ever
-  const pm = new T.PMREMGenerator(gl); { pm._setSize(256); const t = pm._allocateTargets(), e = new T.Scene(); e.add(new T.Mesh(pm._lodPlanes[0], pm._blurMaterial), new T.Mesh(new T.SphereGeometry(50, 32, 24), domeMat)); await compiled(e, new T.PerspectiveCamera(), t); t.dispose(); }
-  const envFor = L => { const e = new T.Scene(), m = domeMat.clone(); paintSky(m, L, 1); e.add(new T.Mesh(new T.SphereGeometry(50, 32, 24), m)); return pm.fromScene(e, 0, .1, 100).texture; };
-  const paintSky = (m, L, env) => { const u = m.uniforms; u.a.value.set(L.top); u.b.value.set(L.mid); u.c.value.set(L.low); u.fg.value.set(L.fog); u.sc.value.set(L.sun); u.sun.value.set(...L.dir).normalize(); u.env.value = env; };
-  const sun = new T.DirectionalLight(), sky = new T.DirectionalLight(), lamps = [new T.PointLight('#ffb765', 0, 17, 1.6)];
-  for (const [l, r, m] of [[sun, 32, small ? 1536 : 2048], [sky, 30, small ? 768 : 1024]]) { l.castShadow = true; l.shadow.mapSize.set(m, m); l.shadow.normalBias = .05; l.shadow.bias = -.0006; Object.assign(l.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 190 }); s.add(l); } sky.shadow.autoUpdate = false; sky.shadow.needsUpdate = true; s.add(...lamps);
-  s.fog = new T.Fog('#fff', 85, 420);
+  const RT = o => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, ...o }), warm = RT({}), D1 = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: white, side: T.BackSide }), D2 = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: white, alphaTest: .34, side: T.DoubleSide });
+  const envs = new Map(); await skyReady; envs.set(DAY, s.environment = envFor(DAY));
+  const early = (async () => {
+    const cam = new T.PerspectiveCamera(), bit = new T.BoxGeometry(), kit = new T.Group(); kit.add(new T.Mesh(bit, M.brick), new T.Mesh(bit, M.glass), many(bush, M.leaf, [[0, 0, 0, 1]])); kit.traverse(o => { o.receiveShadow = true; });
+    s.add(kit); const a = compiled(s, cam, warm); s.remove(kit);
+    const e = new T.Scene(), fog = s.fog; e.add(new T.Mesh(bit, D1), many(bush, D2, [[0, 0, 0, 1]])); s.fog = null; const b = compiled(e, cam, warm, s); s.fog = fog; await a; await b;
+  })();
 
   const G = (fn, shadow) => { const k = new Kit(); fn(k); const g = k.group(shadow); s.add(g); return g; };
   // The house is kept in parts so the scroll story can build it floor by floor
@@ -192,14 +182,15 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
   const setBuild = b => { // 0 is an empty plot, 1 is the finished house
     built = b; const t = (a, z) => { const x = min(1, max(0, (b - a) / (z - a))); return 1 - (1 - x) ** 3; }, rise = (n, k, y) => { const g = part[n]; g.visible = k > .002; g.scale.y = max(.001, k); g.position.y = y * (1 - k); }, slide = (n, k) => { const g = part[n]; g.visible = k > .002; g.scale.x = max(.001, k); };
     rise('base', t(0, .14), 0); rise('shell', t(.1, .4), .4); rise('brick', t(.12, .74), .4); slide('slab', t(.34, .54)); rise('upper', t(.48, .76), 3.76); slide('roof', t(.7, .88)); rise('fit', t(.74, .94), .4); rise('fitUp', t(.8, 1), 3.78); };
- await nap(); const auto = G(k => k.at(0, .1, -5.4, -PI / 2, car)), courtOnly = G(court(true)); await nap();
+ await nap(); const auto = G(k => k.at(0, .1, -5.4, -PI / 2, car)), courtOnly = new T.Group(); s.add(courtOnly);
   // What fits, by plot size. at(h, gate): h is half the plot side, the villa stands at the back left, the gate is front right.
   const PL = (w, d, b, lo, hi) => ({ id: 'pool', name: `Pool, ${w} × ${d} m`, min: lo, max: hi, g: pool(w, d, b), at: h => [-h + 1.9 + w / 2 + .6, h - 2.1 - d / 2 - .4], r: w * .62 + 2 });
   let story = false; const FEAT = [PL(4.5, 2.6, 0, 600, 799), PL(7, 3.2, 2, 800, 1399), PL(10, 4.2, 4, 1400, 1800),
     { id: 'swing', name: 'Garden swing', min: 800, g: swing, at: (h, q) => [Math.max(-h + 12.6, q - 7.2), h - 4], r: 3.6 }, { id: 'gazebo', name: 'Gazebo', min: 1000, g: gazebo, at: h => [-h + 19.6, -h + 5.2], r: 4 },
     { id: 'play', name: 'Kids’ play area', min: 1200, g: play, at: h => [-h + 5, -h + 18.6], r: 4.2 }, { id: 'car2', name: 'Carport, second car', min: 1400, g: k => { carport(k); k.at(0, .1, 0, -PI / 2, car); }, at: h => [h - 3.1, -h + 14], r: 4.4 },
     { id: 'cottage', name: 'Guest cottage', min: 1600, g: cottage, at: h => [h - 4.3, -h + 3.6], r: 5 }, { id: 'court', name: 'Badminton court', min: 1800, g: court(false), at: (h, q) => [q - 9.2, 4.4], r: 7.4 }];
-  for (const f of FEAT) { f.m = G(f.g); f.k = 0; await nap(); } const yards = () => story ? 1000 : +$('#range').value, fits = f => mode === 'villa' && yards() >= f.min && yards() <= (f.max || 1e9);
+  // The story shows a 1,000 sq. yd. plot; what only bigger or smaller plots have is built after the first picture is up
+  const later = [[courtOnly, court(true)]]; for (const f of FEAT) { f.k = 0; if (f.min <= 1000 && 1000 <= (f.max || 1e9)) { f.m = G(f.g); await nap(); } else { f.m = new T.Group(); s.add(f.m); later.push([f.m, f.g]); } } const yards = () => story ? 1000 : +$('#range').value, fits = f => mode === 'villa' && yards() >= f.min && yards() <= (f.max || 1e9);
   const ground = new T.Mesh(new T.PlaneGeometry(900, 900).rotateX(-PI / 2), M.field); { const u = ground.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 56, u.getY(i) * 56); } ground.position.y = -.06; ground.receiveShadow = true; s.add(ground);
   const lawn = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), M.lawn); lawn.receiveShadow = true; s.add(lawn);
   const blades = []; for (let i = 0; i < 12500; i++) { const x = rr(-19.4, 19.4), z = rr(-19.4, 19.4); blades.push([x, 0, z, rr(.8, 1.5), ['#4d6a2b', '#587732', '#436025', '#64823a'][i & 3]]); } blades.sort((a, b) => max(abs(a[0]), abs(a[2])) - max(abs(b[0]), abs(b[2]))); const reach = blades.map(b => max(abs(b[0]), abs(b[2])));
@@ -241,16 +232,16 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
     return close && mode === 'villa' ? { x: -side / 2 + 9, y: 3.3, z: -side / 2 + 8.8, r: 9.6, yaw, pitch, fov: 28 } : { x: 0, y: 1.2, z: .6, r: 13.5 + side * .43, yaw, pitch, fov: 28 }; };
   const pv = view($('#plot3d'), { s }, pose(.52, .42), .66); pv.wait = true;
   const aim = () => { if (typeof pv !== 'undefined') Object.assign(pv.to, pose(pv.to.yaw, pv.to.pitch)); };
-  const envs = new Map(); const setLight = L => { light = L; if (!L.env && !envs.has(L)) envs.set(L, envFor(L)); s.environment = L.env || envs.get(L); paintSky(domeMat, L, 0); s.fog.color.set(L.fog); sun.color.set(L.sun); sky.color.set(L.skyc); M.room.emissiveIntensity = L.glow; M.lamp.emissiveIntensity = L.lamp; lamps.forEach(l => { l.intensity = L.pt; }); };
+  const setLight = L => { light = L; if (!L.env && !envs.has(L)) envs.set(L, envFor(L)); s.environment = L.env || envs.get(L); paintSky(domeMat, L, 0); s.fog.color.set(L.fog); sun.color.set(L.sun); sky.color.set(L.skyc); M.room.emissiveIntensity = L.glow; M.lamp.emissiveIntensity = L.lamp; lamps.forEach(l => { l.intensity = L.pt; }); };
   const mid = new T.Vector3(), lamp0 = (l, x, y, z) => { l.position.set(x * 85 + mid.x, y * 85 + mid.y, z * 85 + mid.z); l.target.position.copy(mid); l.target.updateMatrixWorld(); };
   const reachOf = (l, r) => { const c = l.shadow.camera; if (c.right === r) return; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); }; // indoors the shadows are drawn finer, around the house only
 
   // ---------- drawing: quick frames while moving, then many softly varied frames averaged into one still ----------
-  const RT = o => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, ...o }), one = RT({ samples: 4 }), quick = RT({ samples: 2 }), sum = RT({ depthBuffer: false }), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const one = RT({ samples: 4 }), quick = RT({ samples: 2 }), sum = RT({ depthBuffer: false }), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const add = new T.ShaderMaterial({ uniforms: { t: { value: one.texture }, a: { value: 1 } }, vertexShader: V, fragmentShader: 'varying vec2 u;uniform sampler2D t;uniform float a;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(12.)),a);}', transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
   const out = new T.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: V, fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,u).rgb;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\nvec2 p=u-.5;gl_FragColor.rgb*=1.-dot(p,p)*.28;}', depthTest: false, depthWrite: false });
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), out); quad.frustumCulled = false; qs.add(quad);
-  const shift = [0, 0], FRAMES = small ? 26 : 44, D1 = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: white, side: T.BackSide }), D2 = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: white, alphaTest: .34, side: T.DoubleSide }); let n = 0, w0 = 0, h0 = 0, w1 = 0, h1 = 0, soft = .8, slow = 17, lastMove = 0, good = 0;
+  const shift = [0, 0], FRAMES = small ? 26 : 44; let n = 0, w0 = 0, h0 = 0, w1 = 0, h1 = 0, soft = .8, slow = 17, lastMove = 0, good = 0;
   const vdc = (i, b) => { let r = 0, f = 1; while (i) { f /= b; r += f * (i % b); i = floor(i / b); } return r; };
   const shoot = (w, h, j) => {
     const L = light, d = new T.Vector3(...L.dir).normalize(); if (room) mid.set(home.position.x + 7.6, 3, home.position.z + 4.5); else mid.set(0, 0, 0); reachOf(sun, room ? 9 : 32); reachOf(sky, room ? 9 : 30); let kind = 0; if (j) { const a = vdc(j, 2) * 6.283, r = sqrt(vdc(j, 3)) * .035; d.x += cos(a) * r; d.z += sin(a) * r; d.normalize(); const b = vdc(j, 5) * 6.283, y = sqrt(.06 + .94 * vdc(j, 7)), q = sqrt(1 - y * y); if (!room) lamp0(sky, cos(b) * q, y, sin(b) * q); else { kind = j % 5 === 4 ? 2 : 1; const u = vdc(j, 5), w = vdc(j, 7), e = kind === 2 ? -.12 - w * .5 : .04 + w * .75, f = (u - .5) * 2.7 + (j % 6 === 5 ? (room === 'bedroom' ? PI / 2 : PI) : 0), h = sqrt(1 - e * e); lamp0(sky, sin(f) * h, e, cos(f) * h); } /* indoors, light comes in through the windows and off the ground outside */ pv.cam.setViewOffset(w, h, vdc(j, 2) - .5 + shift[0] * w, vdc(j, 3) - .5 + shift[1] * h, w, h); } else if (shift[0] || shift[1]) pv.cam.setViewOffset(w, h, shift[0] * w, shift[1] * h, w, h); else pv.cam.clearViewOffset();
@@ -267,7 +258,7 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
   { const grow = pv.tick; pv.tick = (dt, k) => { let on = false; for (const f of FEAT) { const w = fits(f) ? 1 : 0, d = w - f.k; if (d) { f.k = still.matches || abs(d) < .01 ? w : f.k + d * min(1, k * 1.3); on = true; } } const moved = grow(dt, k); if (on && !moved) { place(); pv.shadows = true; } return on || moved; }; }
   // ---------- the opening story: one canvas moves between the pinned opening and the plot explorer ----------
   const MIX = [0, 1, 2, 3, 4, 5, 6].map(i => ({ i })), blendLight = t => { const o = {}; for (const k in DAY) { const a = DAY[k], b = EVE[k]; o[k] = Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : typeof a === 'number' ? a + (b - a) * t : '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString(); } return o; };
-  for (const m of MIX) { m.env = envFor(blendLight(m.i / 6)); await nap(); }
+  const mix = i => MIX[i].env ||= i ? envFor(blendLight(i / 6)) : envs.get(DAY); mix(0);
   // [scroll position, x, y, z, radius, yaw, pitch, build, garden, evening, sideways shift, shift on phones]
   const KEYS = [
     [0, -.5, 0, -.5, 19, 1, .95, 0, 0, 0, -.17, .14], [.19, -1, 0, -1, 14.5, .78, .6, 0, 0, 0, -.17, .14], [.27, -2, 0, -2, 13.5, .7, .54, 0, 0, 0, -.17, .14],
@@ -282,7 +273,7 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
     setBuild(q[7]); const g = q[8], h = side / 2, grow = (d, n = .5) => { const x = min(1, max(0, (g - d) / n)); return x * (2 - x); };
     FEAT.forEach((e, n) => { const k = fits(e) ? grow(n * .05) : 0; e.k = k; e.m.visible = k > .01 && !(e.id === 'swing' && q[9] > .8); e.m.scale.setScalar(max(.01, k)); }); { const shy = tall && q[9] > .8; across.visible = !tall; own[0].visible = own[1].visible = !shy; } own.forEach((t, n) => t.scale.setScalar(max(.01, t.userData.size * grow(n * .07)))); hedge.scale.y = max(.01, grow(0)); bed.scale.y = max(.01, grow(.3)); hedge.visible = g > .02; bed.visible = g > .32; fence.children.forEach(m => { if (m.material === M.soil) m.visible = g > .02; });
     auto.visible = g > .3; auto.position.z = h + 10 * (1 - grow(.3, .7));
-    if (abs(tone0 - q[9]) > .004 || tone0 < 0) { tone0 = q[9]; const L = blendLight(tone0); L.env = MIX[Math.round(tone0 * 6)].env; setLight(L); }
+    if (abs(tone0 - q[9]) > .004 || tone0 < 0) { tone0 = q[9]; const L = blendLight(tone0); L.env = mix(Math.round(tone0 * 6)); setLight(L); }
   };
   let lab = null, drawn = '';
   const adopt = on => {
@@ -311,11 +302,15 @@ export async function plot({ gl, view, wake, still, orbit, busy }) {
   press('#light', 'light', l => setLight(l === 'eve' ? EVE : DAY));
   watchHosts(); T0('ready'); window.__plot = { story: tell, setBuild, beat: x => { force = x; pv.dirty = true; wake(); }, parts: { grass, hedge, bed, left, right, back, street, own }, pv, go: look, FEAT, state: () => ({ room, spot: spotOn?.id, shown: FEAT.filter(f => f.m.visible).map(f => f.name), n, done: n >= FRAMES, fine, soft, side, slow }), info: gl.info };
   // compile everything in the background before the first frame, so the page never freezes
-  lamp0(sun, 0, 1, 0); lamp0(sky, 0, 1, 0); const warm = RT({}); await compiled(s, pv.cam, warm);
-  s.traverse(o => { if (o.isMesh && o.castShadow) o.customDepthMaterial = o.isInstancedMesh ? D2 : D1; }); { const e = new T.Scene(); e.add(new T.Mesh(lawn.geometry, D1), many(bush, D2, [[0, 0, 0, 1]])); const fog = s.fog; s.fog = null; const p = compiled(e, pv.cam, warm, s); s.fog = fog; await p; } T0('compiled');
+  lamp0(sun, 0, 1, 0); lamp0(sky, 0, 1, 0); await early; T0('early'); await compiled(s, pv.cam, warm);
+  const cast = g => g.traverse(o => { if (o.isMesh && o.castShadow) o.customDepthMaterial = o.isInstancedMesh ? D2 : D1; }); cast(s); T0('compiled'); await pictures; T0('pictures');
   // then draw one kind of thing at a time, shadows included, so no single step is long enough to feel
   for (const g of [...s.children]) if (g.isMesh || g.isGroup) { s.children.forEach(c => { c.userData.v = c.visible; if (!c.isLight) c.visible = c === g; }); gl.setRenderTarget(warm); gl.shadowMap.needsUpdate = true; gl.render(s, pv.cam); s.children.forEach(c => { c.visible = c.userData.v; }); gl.setRenderTarget(null); await nap(); }
   sum.setSize(4, 4); for (const m of [add, out]) { quad.material = m; out.uniforms.t.value = one.texture; if (m === add) { await compiled(qs, qc, sum); gl.setRenderTarget(sum); gl.render(qs, qc); gl.setRenderTarget(null); } else show(one.texture, 4, 4); await nap(); } warm.dispose(); T0('warm');
-  if (story && !still.matches) { for (const p of [.06, .12, .2, .4, .5, .66, .8]) { act(p); shoot(96, 54, 0); show(quick.texture, 96, 54); pv.ctx.imageSmoothingQuality = 'low'; pv.ctx.drawImage(gl.domElement, 0, gl.domElement.height - 54, 96, 54, 0, 0, pv.canvas.width, pv.canvas.height); await nap(); } act(tell.p); } // draw every scene once, very small, so none of them stutters the first time
-  pv.wait = false; pv.shadows = pv.dirty = true; wake();
+  pv.wait = false; pv.shadows = pv.dirty = true; wake(); await nap();
+  // the rest is prepared behind the first picture, one small piece at a time
+  for (const [g, make] of later) { const k = new Kit(); make(k); g.add(...k.group().children); cast(g); pv.shadows = pv.dirty = true; wake(); await nap(); }
+  for (const m of MIX) if (!m.env) { mix(m.i); await nap(); }
+  if (story && !still.matches) { for (const p of [.2, .4, .5, .66, .8]) { if (!story) break; act(p); shoot(96, 54, 0); show(quick.texture, 96, 54); act(tell.p); pv.shadows = pv.dirty = true; await nap(); } wake(); } // draw every scene once, very small, so none of them stutters the first time
+  T0('all');
 }

@@ -1,3 +1,7 @@
+// Surface pictures for the 3D plot are painted in the background while the page loads. Gives null where that is not possible; the 3D then paints them itself.
+window.PAINT = new Promise(ok => { try { const w = new Worker('paint.js'); w.onmessage = e => { ok(e.data); w.terminate(); }; w.onerror = () => ok(null); } catch { ok(null); } });
+// The opening's 3D needs these two pictures first
+if (location.protocol !== 'file:') for (const f of ['assets/aerial.webp', 'tour/club-aerial.webp']) new Image().src = f;
 {
 const S = window.SITE || {}, $ = id => document.getElementById(id), fmt = n => Math.round(n).toLocaleString('en-IN');
 

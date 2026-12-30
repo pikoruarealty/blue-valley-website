@@ -55,12 +55,15 @@ const start = () => {
     c.onkeydown = e => { const m = { ArrowLeft: ['yaw', .2], ArrowRight: ['yaw', -.2], ArrowUp: ['pitch', .1], ArrowDown: ['pitch', -.1] }[e.key]; if (!m) return; e.preventDefault(); touched?.(); const s = v.inside ? (m[0] === 'yaw' ? 1 : -1) : 1; v.to[m[0]] += m[1] * s; tilt(v.to.pitch); wake(); };
   };
 
-  tour({ view, gl, wake, still }); map({ view, gl, wake, still });
+  tour({ view, gl, wake, still });
+  // The map is further down: it is built after the house, or as soon as someone comes near it.
+  let mapped = false; const route = () => { if (mapped) return; mapped = true; far.disconnect(); map({ view, gl, wake, still }); }, far = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) route(); }, { rootMargin: '1200px' }); far.observe($('#mapbox'));
 
   // The house is heavier, so it is built only when the visitor is near the opening story or the plot explorer.
   let busy = -1e4; for (const e of ['scroll', 'wheel', 'touchmove']) addEventListener(e, () => { busy = performance.now(); }, { passive: true });
-  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)); } }, { rootMargin: '1400px' }); near.observe($('#storybox')); near.observe($('#labbox'));
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)).then(route); } }, { rootMargin: '1400px' }); near.observe($('#storybox')); near.observe($('#labbox'));
 
   window.__d3 = { views, info: gl.info };
 };
-if (document.readyState === 'complete') setTimeout(start, 50); else addEventListener('load', () => setTimeout(start, 50));
+// Start as soon as the opening picture is on the screen, without waiting for everything else on the page
+const first = document.querySelector('#storybox .flat img'); Promise.race([first.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => setTimeout(start, 0)));

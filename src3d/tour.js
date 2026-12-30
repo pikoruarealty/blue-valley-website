@@ -23,18 +23,17 @@ vec3 look(sampler2D t, sampler2D d, vec3 c, float ar, float amp) {
 void main() { vec3 a = look(ta, da, ca, ia.x, am.x); if (mixv > 0.) a = mix(a, look(tb, db, cb, ia.y, am.y), mixv); gl_FragColor = vec4(a, 1.); }`;
 export function tour({ view, gl, wake, still }) {
   const $ = s => document.querySelector(s), box = $('#tour'), canvas = $('#hero3d'), got = {}, wait = {};
-  window.TOUR = async (id, img, dep) => {
-    const tex = async src => { const i = new Image(); i.src = src; await i.decode(); const t = new T.Texture(i); t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.needsUpdate = true; return t; };
-    const [t, d] = await Promise.all([tex(img), tex(dep)]); got[id] = { t, d, ar: t.image.width / t.image.height }; wait[id]?.();
-  };
-  const load = id => got[id] ? Promise.resolve() : (wait[id + '_p'] ||= new Promise((ok, no) => { wait[id] = ok; const s = document.createElement('script'); s.src = `tour/${id}.js`; s.onerror = () => { delete wait[id + '_p']; no(new Error(id)); }; document.head.append(s); }));
+  const tex = async src => { if (location.protocol === 'file:') throw new Error('Browsers do not allow pictures in 3D when the page is opened as a file'); // the flat pictures stay
+      const i = new Image(); i.src = src; await i.decode(); const t = new T.Texture(i); t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.needsUpdate = true; return t; };
+  const load = id => got[id] ? Promise.resolve() : (wait[id] ||= Promise.all([tex(`assets/brochure/${id}.webp`), tex(`tour/${id}.webp`)]).then(([t, d]) => { got[id] = { t, d, ar: t.image.width / t.image.height }; }, e => { delete wait[id]; throw e; }));
   const U = { ta: { value: null }, da: { value: null }, tb: { value: null }, db: { value: null }, ca: { value: new T.Vector3(0, 0, 1) }, cb: { value: new T.Vector3(0, 0, 1) }, ia: { value: new T.Vector2(1, 1) }, am: { value: new T.Vector2() }, sa: { value: 1 }, mixv: { value: 0 } };
   const s = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: frag, depthTest: false })); quad.frustumCulled = false; s.add(quad);
   const v = view(canvas, { s }, { x: 0, y: 0, z: 1 }, 1), cam = new T.Camera(); v.cap = 1.5; v.flat = v.wait = true; gl.compileAsync(s, cam).then(() => { v.wait = false; v.dirty = true; wake(); });
   // The opening: the aerial picture drifts, follows the pointer, then the camera dives into it as you scroll
   { const sky = $('#sky3d'), story = $('#story'), O = Object.fromEntries(Object.entries(U).map(([k, x]) => [k, { value: x.value?.clone ? x.value.clone() : x.value }])), os = new T.Scene(), oq = new T.Mesh(quad.geometry, new T.ShaderMaterial({ uniforms: O, vertexShader: quad.material.vertexShader, fragmentShader: frag, depthTest: false })); oq.frustumCulled = false; os.add(oq);
     const w = view(sky, { s: os }, { x: 0, y: 0, z: 1 }, 1); w.wait = true; w.cap = 1.25; let time = 0, px = 0, py = 0;
-    Promise.all([load('club-aerial'), gl.compileAsync(os, cam)]).then(() => { const g = got['club-aerial']; O.ta.value = O.tb.value = g.t; O.da.value = O.db.value = g.d; O.ia.value.set(g.ar, g.ar); O.am.value.set(.075, .075); w.wait = false; w.dirty = true; wake(); }).catch(() => {});
+    Promise.all([tex('assets/aerial.webp'), tex('tour/club-aerial.webp'), gl.compileAsync(os, cam)]).then(([t, d]) => { const g = { t, d, ar: t.image.width / t.image.height }; // the same picture the page already shows
+      O.ta.value = O.tb.value = g.t; O.da.value = O.db.value = g.d; O.ia.value.set(g.ar, g.ar); O.am.value.set(.075, .075); w.wait = false; w.dirty = true; wake(); }).catch(() => {});
     const down = () => { if (!story.classList.contains('pin')) return 0; const r = story.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight) / .15)); };
     w.tick = dt => { const p = down(), a = O.ca.value, tall = sky.clientWidth < sky.clientHeight, e = still.matches ? 1 : 1 - Math.exp(-5 * dt); if (p >= 1 && a.z > 2.1) return false; if (time < 40 && !still.matches) time += dt; let on = time < 40 && !still.matches;
       const want = [(tall ? .9 : 0) + (Math.sin(time * .35) * .45 + px * .5) * (1 - p) * (tall ? .3 : 1), (Math.sin(time * .27 + 1) * .3 + py * .4) * (1 - p), 1.02 + p * p * 1.15]; ['x', 'y', 'z'].forEach((c, i) => { const d = want[i] - a[c]; if (Math.abs(d) > .0005) { a[c] += d * e; on = true; } }); return on; };

@@ -22,7 +22,7 @@ Opening `index.html` directly shows the pages, but OTP and enquiries need the se
 
 ## Change the 3D scenes
 
-The sources are in `src3d/`; `scene3d.js` is the built file.
+The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 
     cd src3d
     npm install
@@ -38,6 +38,8 @@ The sources are in `src3d/`; `scene3d.js` is the built file.
 | `src3d/map.js` | 3D route map |
 | `assets/aerial.webp`, `assets/aerial-phone.webp` | Opening aerial picture |
 | `assets/villa-phone.webp` | Still of the 3D villa, used in the popup |
-| `src3d/tour.js`, `tour/` | Photo tour |
+| `src3d/paint.js`, `src3d/paint-worker.js` | Paints the brick, wood and lawn surfaces in the background. Built into `paint.js` |
+| `src3d/tour.js`, `tour/` | Photo tour. `tour/` holds the depth of each picture; the pictures are in `assets/brochure/` |
+| `vercel.json` | Keeps pictures in the visitor's browser for a day. Give a changed picture a new name |
 | `assets/gallery/` | Smaller copies of the amenity pictures, for the gallery |
 | `serve.py` | Web server, OTP and enquiries |

@@ -11,6 +11,7 @@
 <link rel="icon" href="assets/brochure/favicon.png">
 <link rel="preload" href="assets/fonts/belleza.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script>const pin=()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.currentScript.parentNode.classList.add("pin")}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +23,7 @@
  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="main">
-<section class="story" id="story" aria-label="Blue Valley, plots in Sanand">
+<section class="story" id="story" aria-label="Blue Valley, plots in Sanand"><script>pin()</script>
  <div class="stick d3" id="storybox">
   <picture class="flat"><source media="(max-aspect-ratio:1/1)" srcset="assets/aerial-phone.webp"><img src="assets/aerial.webp" width="2000" height="1083" fetchpriority="high" alt="Aerial rendering of Blue Valley: clubhouse, pool, courts and lawn, with green plots along the internal roads"></picture>
   <canvas id="plot3d"></canvas><canvas id="sky3d" aria-hidden="true"></canvas>
@@ -42,7 +43,7 @@
  </div>
 </section>
 <section class="run" aria-label="Key facts"><ul><li><b>45 acres</b><span>current launch</span></li><li><b>263 plots</b><span>in Phase 1</span></li><li><b>12 amenities</b><span>club class</span></li><li><b>December 2028</b><span>expected possession</span></li></ul></section>
-<section class="loc" id="location">
+<section class="loc" id="location"><script>pin()</script>
  <div class="mapwrap" id="mappinbox"><div class="stick d3" id="mapbox">
   <img class="flat" src="assets/location-map.webp" width="2400" height="1698" loading="lazy" alt="Location map from the brochure, showing the roads from Ahmedabad through Sanand to Blue Valley">
   <canvas id="map3d" role="img" aria-label="3D location map. One route runs from S.P. Ring Road through Telav to Sanand, another from VIP Road through Godhavi. They meet at Sanand, then follow the Nal Sarovar road past Goraj to Blue Valley, near 100 Acres Club."></canvas>
@@ -57,7 +58,7 @@
   <p class="foot"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=22.9091875,72.2963125" target="_blank" rel="noopener">Get directions</a><span class="small">Approximate road distances from the project.</span></p>
  </div></div>
 </section>
-<section class="amen d3" id="amenities" aria-label="Look around Blue Valley">
+<section class="amen d3" id="amenities" aria-label="Look around Blue Valley"><script>pin()</script>
  <div class="stick" id="tour"><img class="flat" src="assets/brochure/entry-aerial.webp" width="2000" height="974" loading="lazy" alt="Rendering of the landscaped entry plaza from above">
   <canvas id="hero3d" tabindex="0" role="img" aria-label="Rendering of the arrival plaza. Move the pointer, drag or use the arrow keys to look around."></canvas>
   <div class="shade" aria-hidden="true"></div>
