@@ -33,10 +33,11 @@ The sources are in `src3d/`; `scene3d.js` is the built file.
 | File | What it does |
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Page, styles and general behaviour |
-| `popup.js` | Enquiry popup with OTP |
+| `popup.js` | Enquiry popup with OTP. Opens at the prices, or after more than half the page |
 | `src3d/plot.js` | The scroll story, the villa, its rooms and the features that fit each plot size |
 | `src3d/map.js` | 3D route map |
-| `assets/villa.webp`, `assets/villa-phone.webp` | Stills of the 3D villa, shown while it loads |
+| `assets/aerial.webp`, `assets/aerial-phone.webp` | Opening aerial picture |
+| `assets/villa-phone.webp` | Still of the 3D villa, used in the popup |
 | `src3d/tour.js`, `tour/` | Photo tour |
 | `assets/gallery/` | Smaller copies of the amenity pictures, for the gallery |
 | `serve.py` | Web server, OTP and enquiries |

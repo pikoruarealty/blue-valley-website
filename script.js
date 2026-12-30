@@ -4,7 +4,8 @@ const S = window.SITE || {}, $ = id => document.getElementById(id), fmt = n => M
 // Business details from config.js
 const missing = [['operatorName','business name'],['projectRera','project RERA number']].filter(([k]) => !S[k]).map(m => m[1]);
 if (!S.whatsapp && !S.phone && !S.email) missing.push('phone, WhatsApp or email');
-if (missing.length) { $('draft').hidden = false; $('draft').textContent = 'Draft, not ready to publish. Add to config.js: ' + missing.join(', ') + '.'; }
+const mine = /^(|localhost|127\..*|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*)$/.test(location.hostname); // the reminder is for you, not for visitors
+if (missing.length && mine) { $('draft').hidden = false; $('draft').textContent = 'Draft, not ready to publish. Add to config.js: ' + missing.join(', ') + '.'; }
 $('who').textContent = [S.operatorName && 'Website operated by ' + S.operatorName + '.', S.relationship, S.agentRera && 'RERA agent no. ' + S.agentRera + '.', S.projectRera && 'Project RERA no. ' + S.projectRera + '.'].filter(Boolean).join(' ');
 $('reraText').textContent = S.projectRera
   ? 'The project registration number is ' + S.projectRera + '. Look it up on the Gujarat RERA portal before you book.'
@@ -14,8 +15,13 @@ if (S.phone) link('tel:' + S.phone.replace(/[^+\d]/g, ''), S.phone);
 if (S.whatsapp) link('https://wa.me/' + S.whatsapp, 'Chat on WhatsApp');
 if (S.email) link('mailto:' + S.email, S.email);
 
+// WhatsApp and call buttons. Without a number in config.js they lead to the form, or are hidden
+const chat = text => 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text);
+document.querySelectorAll('[data-wa]').forEach(a => { if (S.whatsapp) { a.href = chat(a.dataset.wa); a.target = '_blank'; a.rel = 'noopener'; } else if (a.matches('.ico,.chat')) a.remove(); });
+document.querySelectorAll('[data-tel]').forEach(a => { if (S.phone) a.href = 'tel:' + S.phone.replace(/[^+\d]/g, ''); else a.remove(); });
+
 // Mobile menu
-const menu = open => { $('nav').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open); };
+const menu = open => { $('nav').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open); look(); };
 $('menu').onclick = () => menu(!$('nav').classList.contains('open'));
 $('nav').onclick = () => menu(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('nav').classList.contains('open')) { menu(false); $('menu').focus(); } });
@@ -43,7 +49,7 @@ $('range').oninput = draw;
 $('presets').onclick = e => { if (e.target.dataset.v) { $('range').value = e.target.dataset.v; draw(); } };
 draw();
 
-// Amenity pictures: a row that turns in 3D as it passes. On large screens the page scroll moves it; on phones you swipe it.
+// Amenity pictures: a grid on large screens, a row to swipe on phones
 const shots = [...document.querySelectorAll('#am button')]; let at = 0;
 const show = i => { at = (i + shots.length) % shots.length; const b = shots[at].dataset; $('boximg').src = b.src; $('boximg').alt = 'Rendering: ' + b.name; $('boxname').textContent = b.name; if (!$('box').open) $('box').showModal(); };
 shots.forEach((b, i) => { b.onclick = () => show(i); });
@@ -52,33 +58,32 @@ $('box').onclick = e => { if (e.target === $('box')) $('box').close(); };
 $('box').onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
 
 // ---------- scrolling ----------
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 861px) and (min-height: 560px)'), clamp = x => Math.min(1, Math.max(0, x)), root = document.documentElement;
-const amen = $('amenities'), rail = $('rail'), row = $('am'), cards = [...row.children], beats = [...document.querySelectorAll('.beat')]; let far = 0, slid = 0, goal = 0, tick = 0, pinned = false, spots = [];
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = x => Math.min(1, Math.max(0, x));
+const rail = $('rail'), row = $('am'), cards = [...row.children], beats = [...document.querySelectorAll('.beat')]; let spots = [];
 const plain = () => calm.matches || window.NO3D; // reduced motion, or no 3D on this device: a simple page without the long scroll scenes
-const measure = () => {
-  $('story').classList.toggle('pin', !plain()); $('location').classList.toggle('pin', !plain());
-  pinned = wide.matches && !calm.matches; amen.classList.toggle('pin', pinned); row.style.transform = ''; far = Math.max(0, row.scrollWidth - rail.clientWidth); amen.style.height = pinned ? innerHeight + far + 'px' : '';
-  spots = cards.map(c => c.offsetLeft + c.offsetWidth / 2); if (pinned) { rail.scrollLeft = 0; turn(slid); } place(); look();
+const turn = () => { // on phones the cards turn a little as they pass, and the counter follows
+  const swipe = row.scrollWidth > rail.clientWidth + 4, mid = rail.clientWidth / 2, x = rail.scrollLeft; let near = 0;
+  cards.forEach((c, i) => { const d = Math.max(-1.3, Math.min(1.3, (spots[i] - x - mid) / mid)); if (Math.abs(spots[i] - x - mid) < Math.abs(spots[near] - x - mid)) near = i; c.style.transform = !swipe || calm.matches ? '' : `perspective(1300px) translateZ(${(-Math.abs(d) * 70).toFixed(1)}px) rotateY(${(-d * 24).toFixed(2)}deg)`; });
+  $('count').textContent = near + 1 + '/' + cards.length;
 };
-const turn = x => { const mid = rail.clientWidth / 2; cards.forEach((c, i) => { const d = Math.max(-1.3, Math.min(1.3, (spots[i] - x - mid) / mid)); c.style.transform = calm.matches ? '' : `perspective(1300px) translateZ(${(-Math.abs(d) * 70).toFixed(1)}px) rotateY(${(-d * 24).toFixed(2)}deg)`; }); $('amgo').style.transform = `scaleX(${far ? clamp(x / far) : 1})`; };
-const slide = () => { tick = 0; const d = goal - slid; slid = Math.abs(d) < .4 ? goal : slid + d * .12; row.style.transform = `translate3d(${-slid.toFixed(1)}px,0,0)`; turn(slid); if (slid !== goal) tick = requestAnimationFrame(slide); };
+const measure = () => { $('story').classList.toggle('pin', !plain()); $('location').classList.toggle('pin', !plain()); spots = cards.map(c => c.offsetLeft + c.offsetWidth / 2); turn(); place(); look(); };
 // Positions are measured once and kept, and the page is only touched when something changes, so scrolling stays light
-const box = {}, place = () => { const y = scrollY, top = e => e.getBoundingClientRect().top + y; box.story = top($('story')); box.long = $('story').offsetHeight; box.view = $('storybox').clientHeight; box.amen = top(amen); box.enq = top($('enquire')); };
+const box = {}, place = () => { const y = scrollY, top = e => e.getBoundingClientRect().top + y; box.top = top($('main')); box.story = top($('story')); box.long = $('story').offsetHeight; box.view = $('storybox').clientHeight; box.enq = top($('enquire')); };
 const state = {}, set = (k, v, fn) => { if (state[k] !== v) { state[k] = v; fn(v); } }, bead = document.querySelector('.gauge i');
 const look = () => {
   const y = scrollY, end = box.story + box.long - y, flat = plain(), p = flat ? 0 : clamp((y - box.story) / Math.max(1, box.long - box.view));
   beats.forEach((b, i) => { const on = flat || p >= +b.dataset.from && p < +b.dataset.to, gone = !on && p >= +b.dataset.to; set('beat' + i, on ? 1 : gone ? 2 : 0, () => { b.classList.toggle('on', on); b.classList.toggle('gone', gone); b.inert = !on; }); });
   set('p', p.toFixed(3), v => { bead.style.transform = `scaleY(${v})`; }); set('sky', flat ? 1 : +clamp(1 - (p - .05) / .075).toFixed(3), v => { $('storybox').style.setProperty('--sky', v); $('storybox').style.setProperty('--rise', (1 + (1 - v) * .16 + p).toFixed(3)); }); set('cue', p > .02, v => $('cue').classList.toggle('off', v));
-  set('over', end > 90, v => $('top').classList.toggle('over', v)); set('bar', end > innerHeight * .4 || box.enq - y < innerHeight, v => $('bar').classList.toggle('off', v));
-  if (pinned) { goal = clamp((y - box.amen) / Math.max(1, far)) * far; if (goal !== slid && !tick) tick = requestAnimationFrame(slide); }
+  set('over', y < 8 && !$('nav').classList.contains('open'), v => $('top').classList.toggle('over', v)); // clear only at the very top, solid as soon as the page moves or the menu opens
+  const form = box.enq - y < innerHeight; set('bar', end > innerHeight * .4 || form, v => $('bar').classList.toggle('off', v)); set('chat', y < innerHeight * .3 || form, v => $('chat')?.classList.toggle('off', v));
 };
 new ResizeObserver(() => { place(); look(); }).observe(document.body); // pictures or text changing the page height
-rail.onscroll = () => { if (!pinned) turn(rail.scrollLeft); };
-row.addEventListener('focusin', e => { if (!pinned || !e.target.matches(':focus-visible')) return; rail.scrollLeft = 0; const i = cards.indexOf(e.target.closest('li')); scrollTo({ top: scrollY + amen.getBoundingClientRect().top + Math.max(0, Math.min(far, spots[i] - rail.clientWidth / 2)), behavior: 'instant' }); }); // keyboard users see the card they are on
-addEventListener('scroll', look, { passive: true }); let size = 0; new ResizeObserver(() => { const k = innerWidth * 1e4 + (wide.matches ? innerHeight : 0) + row.scrollWidth; if (k !== size) { size = k; measure(); } }).observe(rail); addEventListener('resize', () => { if (wide.matches) measure(); }); calm.addEventListener('change', measure); addEventListener('no3d', measure); measure(); if (!pinned) turn(0);
-{ const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); (async () => { for (const i of row.querySelectorAll('img')) { i.loading = 'eager'; await i.decode().catch(() => {}); await new Promise(r => setTimeout(r, 30)); } })(); } }, { rootMargin: '2600px' }); io.observe(amen); } // the row loads one picture at a time, well before it is reached
+rail.onscroll = turn; addEventListener('scroll', look, { passive: true }); new ResizeObserver(measure).observe(rail); calm.addEventListener('change', measure); addEventListener('no3d', measure); measure();
+const dates = () => { $('datebox').hidden = $('topic').value !== WANT.visit; };
 const WANT = { eoi: 'Refundable EOI', visit: 'Site visit', cost: 'Cost sheet' };
-document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click', () => { $('topic').value = WANT[a.dataset.want]; }));
+document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click', () => { $('topic').value = WANT[a.dataset.want]; dates(); }));
+$('topic').onchange = dates; dates();
+$('date').onclick = () => { try { $('date').showPicker(); } catch { /* the browser opens its own */ } };
 // Asking about a size carries that size into the form
 $('ask').onclick = () => { $('want').value = fmt(+$('range').value) + ' sq. yd.'; };
 
@@ -87,6 +92,7 @@ const now = new Date(), pad = n => String(n).padStart(2, '0');
 $('date').min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 $('form').onsubmit = async e => {
   e.preventDefault();
+  if ($('topic').value !== WANT.visit) $('date').value = '';
   const data = new FormData(e.target), msg = $('msg');
   if (S.formEndpoint) {
     $('send').disabled = true; msg.textContent = 'Sending…';
@@ -97,7 +103,7 @@ $('form').onsubmit = async e => {
     } catch { msg.textContent = 'Your enquiry was not sent. Please try again' + (S.phone ? ' or call ' + S.phone : '') + '.'; }
     $('send').disabled = false;
   } else if (S.whatsapp) {
-    const t = `Blue Valley enquiry\nName: ${data.get('name')}\nMobile: ${data.get('phone')}\nPlot size: ${data.get('plot_size')}\nInterested in: ${data.get('interest')}\nVisit date: ${data.get('visit_date') || 'Flexible'}`;
+    const t = `Blue Valley enquiry\nName: ${data.get('name')}\nMobile: ${data.get('phone')}\nPlot size: ${data.get('plot_size')}\nInterested in: ${data.get('interest')}${data.get('interest') === WANT.visit ? '\nVisit date: ' + (data.get('visit_date') || 'Flexible') : ''}`;
     window.open('https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
     msg.textContent = 'WhatsApp should have opened with your details. Press send there to finish.'; window.bvEnquired?.();
   } else { // serve.py saves it in private/leads.csv
