@@ -66,4 +66,4 @@ const start = () => {
   window.__d3 = { views, info: gl.info };
 };
 // Start as soon as the opening picture is on the screen, without waiting for everything else on the page
-const first = document.querySelector('#storybox .flat img'); Promise.race([first.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => setTimeout(start, 0)));
+const first = document.querySelector('.hero img'); Promise.race([first.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => setTimeout(start, 0)));

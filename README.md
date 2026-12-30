@@ -33,7 +33,8 @@ The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 | File | What it does |
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Page, styles and general behaviour |
-| `film.js` | YouTube film behind the opening. The video and the seconds shown are set by `film` in `config.js` |
+| `film.js` | Walkthrough film. YouTube is loaded only when someone presses play. The video and the seconds shown are set by `film` in `config.js` |
+| `motion.js`, `assets/js/` | Scroll animation, made with GSAP and ScrollTrigger (GSAP standard licence, kept in `assets/js/`) |
 | `popup.js` | Enquiry popup with OTP. Opens at the prices, or after more than half the page |
 | `src3d/plot.js` | The scroll story, the villa, its rooms and the features that fit each plot size |
 | `src3d/map.js` | 3D route map |
@@ -43,4 +44,5 @@ The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 | `src3d/tour.js`, `tour/` | Photo tour. `tour/` holds the depth of each picture; the pictures are in `assets/brochure/` |
 | `vercel.json` | Keeps pictures in the visitor's browser for a day. Give a changed picture a new name |
 | `assets/gallery/` | Smaller copies of the amenity pictures, for the gallery |
+| `assets/day/` | Conceptual pictures (opening, "Slowing Down", visit). They do not show the project and are labelled so on the page; `-phone` are tall crops for phones |
 | `serve.py` | Web server, OTP and enquiries |

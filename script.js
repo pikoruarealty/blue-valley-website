@@ -43,8 +43,8 @@ const draw = () => {
   document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === yd));
   const cx = 22 - 6.7, cy = 42 - a / 2 - 3.05, l = 'fill="none" stroke="#fff" stroke-width=".12"';
   dispatchEvent(new Event('plotsize'));
-  $('scale').innerHTML = `<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="#8aa66d" stroke="#4a6b41" stroke-width=".4"/>
-  <rect x="${cx}" y="${cy}" width="13.4" height="6.1" fill="#a4442d"/><path ${l} d="M${cx} ${cy}h13.4v6.1h-13.4zM22 ${cy}v6.1M20.02 ${cy}v6.1M23.98 ${cy}v6.1"/>
+  $('scale').innerHTML = `<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="#7d8a6c" stroke="#394638" stroke-width=".4"/>
+  <rect x="${cx}" y="${cy}" width="13.4" height="6.1" fill="#b49a70"/><path ${l} d="M${cx} ${cy}h13.4v6.1h-13.4zM22 ${cy}v6.1M20.02 ${cy}v6.1M23.98 ${cy}v6.1"/>
   <text x="22" y="${cy-.9}" text-anchor="middle" font-size="1.6" font-weight="600" fill="#10301b">Badminton court</text>
   <text x="22" y="${y-1}" text-anchor="middle" font-size="1.7" font-weight="600" fill="#10301b">${fmt(yd)} sq. yd., shown as a square</text>`;
 };
@@ -52,7 +52,7 @@ $('range').oninput = draw;
 $('presets').onclick = e => { if (e.target.dataset.v) { $('range').value = e.target.dataset.v; draw(); } };
 draw();
 
-// Amenity pictures: a grid on large screens, a row to swipe on phones
+// Amenity pictures: a row that moves with the page on large screens (motion.js), a row to swipe on phones
 const shots = [...document.querySelectorAll('#am button')]; let at = 0;
 const show = i => { at = (i + shots.length) % shots.length; const b = shots[at].dataset; $('boximg').src = b.src; $('boximg').alt = 'Rendering: ' + b.name; $('boxname').textContent = b.name; if (!$('box').open) $('box').showModal(); };
 shots.forEach((b, i) => { b.onclick = () => show(i); });
@@ -64,21 +64,19 @@ $('box').onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key =
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = x => Math.min(1, Math.max(0, x));
 const rail = $('rail'), row = $('am'), cards = [...row.children], beats = [...document.querySelectorAll('.beat')]; let spots = [];
 const plain = () => calm.matches || window.NO3D; // reduced motion, or no 3D on this device: a simple page without the long scroll scenes
-const turn = () => { // on phones the cards turn a little as they pass, and the counter follows
-  const swipe = row.scrollWidth > rail.clientWidth + 4, mid = rail.clientWidth / 2, x = rail.scrollLeft; let near = 0;
-  cards.forEach((c, i) => { const d = Math.max(-1.3, Math.min(1.3, (spots[i] - x - mid) / mid)); if (Math.abs(spots[i] - x - mid) < Math.abs(spots[near] - x - mid)) near = i; c.style.transform = !swipe || calm.matches ? '' : `perspective(1300px) translateZ(${(-Math.abs(d) * 70).toFixed(1)}px) rotateY(${(-d * 24).toFixed(2)}deg)`; });
-  $('count').textContent = near + 1 + '/' + cards.length;
+const turn = () => { // on phones the counter follows the swipe
+  const mid = rail.scrollLeft + rail.clientWidth / 2; let near = 0; spots.forEach((x, i) => { if (Math.abs(x - mid) < Math.abs(spots[near] - mid)) near = i; }); $('count').textContent = near + 1 + '/' + cards.length;
 };
 const measure = () => { $('story').classList.toggle('pin', !plain()); $('location').classList.toggle('pin', !plain()); $('amenities').classList.toggle('pin', !plain()); spots = cards.map(c => c.offsetLeft + c.offsetWidth / 2); turn(); place(); look(); };
 // Positions are measured once and kept, and the page is only touched when something changes, so scrolling stays light
 const box = {}, place = () => { const y = scrollY, top = e => e.getBoundingClientRect().top + y; box.top = top($('main')); box.story = top($('story')); box.long = $('story').offsetHeight; box.view = $('storybox').clientHeight; box.enq = top($('enquire')); };
 const state = {}, set = (k, v, fn) => { if (state[k] !== v) { state[k] = v; fn(v); } }, bead = document.querySelector('.gauge i');
 const look = () => {
-  const y = scrollY, end = box.story + box.long - y, flat = plain(), p = flat ? 0 : clamp((y - box.story) / Math.max(1, box.long - box.view));
+  const y = scrollY, flat = plain(), p = flat ? 0 : clamp((y - box.story) / Math.max(1, box.long - box.view));
   beats.forEach((b, i) => { const on = flat || p >= +b.dataset.from && p < +b.dataset.to, gone = !on && p >= +b.dataset.to; set('beat' + i, on ? 1 : gone ? 2 : 0, () => { b.classList.toggle('on', on); b.classList.toggle('gone', gone); b.inert = !on; }); });
   set('p', p.toFixed(3), v => { bead.style.transform = `scaleY(${v})`; }); set('sky', flat ? 1 : +clamp(1 - (p - .075) / .075).toFixed(3), v => { $('storybox').style.setProperty('--sky', v); $('storybox').style.setProperty('--rise', (1 + (1 - v) * .16 + p).toFixed(3)); }); set('cue', p > .02, v => $('cue').classList.toggle('off', v));
-  set('over', y < 8 && !$('nav').classList.contains('open'), v => $('top').classList.toggle('over', v)); // clear only at the very top, solid as soon as the page moves or the menu opens
-  const form = box.enq - y < innerHeight; set('bar', end > innerHeight * .4 || form, v => $('bar').classList.toggle('off', v)); set('chat', y < innerHeight * .3 || form, v => $('chat')?.classList.toggle('off', v));
+  set('over', y < box.top + 8 && !$('nav').classList.contains('open'), v => $('top').classList.toggle('over', v)); // clear only at the very top, solid as soon as the page moves or the menu opens
+  const form = box.enq - y < innerHeight; set('bar', y < innerHeight * .6 || form, v => $('bar').classList.toggle('off', v)); set('chat', y < innerHeight * .3 || form, v => $('chat')?.classList.toggle('off', v));
 };
 new ResizeObserver(() => { place(); look(); }).observe(document.body); // pictures or text changing the page height
 rail.onscroll = turn; addEventListener('scroll', look, { passive: true }); new ResizeObserver(measure).observe(rail); calm.addEventListener('change', measure); addEventListener('no3d', measure); measure();
@@ -87,13 +85,6 @@ const WANT = { eoi: 'Refundable EOI', visit: 'Site visit', cost: 'Cost sheet' };
 document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click', () => { $('topic').value = WANT[a.dataset.want]; dates(); }));
 $('topic').onchange = dates; dates();
 $('date').onclick = () => { try { $('date').showPicker(); } catch { /* the browser opens its own */ } };
-// Headings arrive word by word, big numbers count up, and gallery cards lean towards the pointer
-if (!calm.matches) {
-  document.querySelectorAll('.run ~ * h2:not(#scene):not(.sr)').forEach(h => { let i = 0; const walk = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) c.replaceWith(...c.textContent.split(/(\s+)/).filter(Boolean).map(w => { if (!w.trim()) return w; const o = document.createElement('span'), k = document.createElement('i'); o.className = 'w'; k.style.setProperty('--i', i++); k.textContent = w; o.append(k); return o; })); else if (!c.matches('[data-n]')) walk(c); } }; walk(h); h.classList.add('words'); });
-  const count = e => { const full = e.textContent, m = full.match(/[\d,.]*\d/); if (!m) return; const n = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, t0 = performance.now(); e.style.minWidth = e.offsetWidth + 'px'; const f = t => { const k = clamp((t - t0) / 1500), v = n * (1 - (1 - k) ** 4); e.textContent = k < 1 ? full.replace(m[0], v.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d })) : full; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); if (e.target.matches('[data-n]')) count(e.target); else e.target.classList.add('seen'); }), { threshold: .35 }); document.querySelectorAll('.words,[data-n]').forEach(e => io.observe(e));
-  if (matchMedia('(hover: hover)').matches) for (const c of cards) { const b = c.firstElementChild; c.onpointermove = e => { const q = c.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 12 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 10 + 'deg'); }; c.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
-}
 // Asking about a size carries that size into the form
 $('ask').onclick = () => { $('want').value = fmt(+$('range').value) + ' sq. yd.'; };
 
