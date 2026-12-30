@@ -1,6 +1,6 @@
 # Blue Valley website
 
-Website for the Blue Valley plotted development in Sanand, near Ahmedabad: an opening 3D scene where scrolling builds a house, a photo tour, plot sizes and prices with a 3D villa, a 3D route map, and an enquiry form with OTP.
+Website for the Blue Valley plotted development in Sanand, near Ahmedabad: an opening flight into the site where scrolling builds a house, a 3D route map, full-screen 3D scenes of the amenities, plot sizes and prices around a 3D villa, and an enquiry form with OTP.
 
 This is a draft. It is set to `noindex` and says it is an independent site, not the official website of Goyal & Co. The logo, photos and brochure images belong to their owners: get written permission before making this repository or the site public.
 

@@ -30,30 +30,42 @@ export function tour({ view, gl, wake, still }) {
   const load = id => got[id] ? Promise.resolve() : (wait[id + '_p'] ||= new Promise((ok, no) => { wait[id] = ok; const s = document.createElement('script'); s.src = `tour/${id}.js`; s.onerror = () => { delete wait[id + '_p']; no(new Error(id)); }; document.head.append(s); }));
   const U = { ta: { value: null }, da: { value: null }, tb: { value: null }, db: { value: null }, ca: { value: new T.Vector3(0, 0, 1) }, cb: { value: new T.Vector3(0, 0, 1) }, ia: { value: new T.Vector2(1, 1) }, am: { value: new T.Vector2() }, sa: { value: 1 }, mixv: { value: 0 } };
   const s = new T.Scene(), quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: frag, depthTest: false })); quad.frustumCulled = false; s.add(quad);
-  const v = view(canvas, { s }, { x: 0, y: 0, z: 1 }, 1), cam = new T.Camera(); v.flat = v.wait = true; gl.compileAsync(s, cam).then(() => { v.wait = false; v.dirty = true; wake(); });
+  const v = view(canvas, { s }, { x: 0, y: 0, z: 1 }, 1), cam = new T.Camera(); v.cap = 1.5; v.flat = v.wait = true; gl.compileAsync(s, cam).then(() => { v.wait = false; v.dirty = true; wake(); });
+  // The opening: the aerial picture drifts, follows the pointer, then the camera dives into it as you scroll
+  { const sky = $('#sky3d'), story = $('#story'), O = Object.fromEntries(Object.entries(U).map(([k, x]) => [k, { value: x.value?.clone ? x.value.clone() : x.value }])), os = new T.Scene(), oq = new T.Mesh(quad.geometry, new T.ShaderMaterial({ uniforms: O, vertexShader: quad.material.vertexShader, fragmentShader: frag, depthTest: false })); oq.frustumCulled = false; os.add(oq);
+    const w = view(sky, { s: os }, { x: 0, y: 0, z: 1 }, 1); w.wait = true; w.cap = 1.25; let time = 0, px = 0, py = 0;
+    Promise.all([load('club-aerial'), gl.compileAsync(os, cam)]).then(() => { const g = got['club-aerial']; O.ta.value = O.tb.value = g.t; O.da.value = O.db.value = g.d; O.ia.value.set(g.ar, g.ar); O.am.value.set(.075, .075); w.wait = false; w.dirty = true; wake(); }).catch(() => {});
+    const down = () => { if (!story.classList.contains('pin')) return 0; const r = story.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight) / .15)); };
+    w.tick = dt => { const p = down(), a = O.ca.value, tall = sky.clientWidth < sky.clientHeight, e = still.matches ? 1 : 1 - Math.exp(-5 * dt); if (p >= 1 && a.z > 2.1) return false; if (time < 40 && !still.matches) time += dt; let on = time < 40 && !still.matches;
+      const want = [(tall ? .9 : 0) + (Math.sin(time * .35) * .45 + px * .5) * (1 - p) * (tall ? .3 : 1), (Math.sin(time * .27 + 1) * .3 + py * .4) * (1 - p), 1.02 + p * p * 1.15]; ['x', 'y', 'z'].forEach((c, i) => { const d = want[i] - a[c]; if (Math.abs(d) > .0005) { a[c] += d * e; on = true; } }); return on; };
+    w.paint = (x, y) => { O.sa.value = x / y; gl.render(os, cam); return true; };
+    story.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = (e.clientX / innerWidth - .5) * 2; py = (.5 - e.clientY / innerHeight) * 2; if (w.near) wake(); }); addEventListener('scroll', () => { if (w.near) wake(); }, { passive: true }); }
+  let target = -1; const hall = $('#amenities'), pin = () => hall.classList.contains('pin'), reel = () => { const r = hall.getBoundingClientRect(); return Math.min(.9999, Math.max(0, -r.top / Math.max(1, r.height - box.clientHeight))) * SCENES.length; };
+  const visit = n => { if (!pin()) { go(n); return; } const r = hall.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (n + .4) / SCENES.length * (r.height - box.clientHeight), behavior: still.matches ? 'auto' : 'smooth' }); };
   let at = -1, next = -1, fade = 0, clock = 0, play = !still.matches, hand = null, ask = 0;
   const row = $('#views'), pins = document.createElement('div'); pins.className = 'pins'; box.append(pins);
-  const mark = () => { document.querySelectorAll('[data-scene]').forEach(b => { const on = +b.dataset.scene === (next < 0 ? at : next); b.setAttribute('aria-pressed', on); if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: b.offsetLeft - row.offsetLeft - 20, behavior: still.matches ? 'auto' : 'smooth' }); }); };
+  const mark = () => { document.querySelectorAll('[data-scene]').forEach(b => { const on = +b.dataset.scene === (next < 0 ? at : next); b.setAttribute('aria-pressed', on); }); const n = next < 0 ? at : next, h = $('#scene'); if (h.textContent !== SCENES[n].name) { h.textContent = SCENES[n].name; $('#sceneno').textContent = n + 1; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); } };
   const put = (n, side) => { const g = got[SCENES[n].id]; U['t' + side].value = g.t; U['d' + side].value = g.d; const c = side === 'a' ? 'x' : 'y'; U.ia.value[c] = g.ar; U.am.value[c] = SCENES[n].amp || .055; };
   const settle = () => {
-    put(at, 'a'); clock = 0; $('#scene').textContent = SCENES[at].name; canvas.setAttribute('aria-label', `Rendering of ${SCENES[at].name}. Move the pointer, drag or use the arrow keys to look around.`);
-    pins.replaceChildren(...(SCENES[at].links || []).map(l => { const b = document.createElement('button'); b.textContent = l.text; b.onclick = () => go(SCENES.findIndex(x => x.id === l.to)); b.link = l; return b; })); mark();
+    put(at, 'a'); clock = 0; canvas.setAttribute('aria-label', `Rendering of ${SCENES[at].name}. Move the pointer, drag or use the arrow keys to look around.`);
+    pins.replaceChildren(...(SCENES[at].links || []).map(l => { const b = document.createElement('button'); b.textContent = l.text; b.onclick = () => visit(SCENES.findIndex(x => x.id === l.to)); b.link = l; return b; })); mark();
     load(SCENES[(at + 1) % SCENES.length].id).catch(() => {});
   };
   const go = async n => {
-    if (n === at && next < 0) return; const mine = ask = ask + 1;
+    const mine = ask = ask + 1; if (n === at && next < 0) return;
     try { await load(SCENES[n].id); } catch { return; } if (mine !== ask) return;
     if (at < 0 || still.matches) { at = n; next = -1; settle(); v.dirty = true; wake(); return; }
     if (next >= 0) { at = next; put(at, 'a'); U.ca.value.copy(U.cb.value); }
     next = n; fade = 0; put(n, 'b'); pins.replaceChildren(); mark(); wake();
   };
-  v.enter = () => { if (at < 0 && ask === 0) go(0); };
+  v.enter = () => { if (at < 0 && ask === 0) go(target = pin() ? Math.floor(reel()) : 0); }; addEventListener('scroll', () => { if (v.seen && pin()) wake(); }, { passive: true });
   // The camera glides on its own until someone looks around
   const auto = t => { const k = Math.min(1, t / 8), dir = at % 2 ? -1 : 1; return [dir * (-.9 + 1.8 * k), .5 - .8 * k, 1 + .1 * k]; };
   v.tick = (dt, k) => {
     if (at < 0) return false; let on = false;
-    const a = U.ca.value, want = hand ? [...hand, 1.05] : play ? auto(clock) : [v.to.x, v.to.y, 1.03];
-    if (play && !hand && next < 0) { clock += dt; on = true; if (clock > 8) go((at + 1) % SCENES.length); }
+    const tied = pin(); let film = null; if (tied) { const q = reel(), n = Math.floor(q), t = q - n, dir = n % 2 ? -1 : 1; if (n !== (next < 0 ? at : next)) { if (n !== target) go(target = n); } else target = n; film = [dir * (-.85 + 1.7 * t) * (hand ? .5 : 1) + (hand ? hand[0] * .5 : 0), .45 - .7 * t + (hand ? hand[1] * .3 : 0), 1 + .16 * t]; }
+    const a = U.ca.value, want = film ? film : hand ? [...hand, 1.05] : play ? auto(clock) : [v.to.x, v.to.y, 1.03];
+    if (play && !tied && !hand && next < 0) { clock += dt; on = true; if (clock > 8) go((at + 1) % SCENES.length); }
     const e = still.matches ? 1 : 1 - Math.exp(-3 * dt);
     ['x', 'y', 'z'].forEach((c, i) => { const g = want[i] - a[c]; if (next < 0 && Math.abs(g) > .0006) { a[c] += g * e; on = true; } });
     if (next >= 0) {
@@ -77,7 +89,7 @@ export function tour({ view, gl, wake, still }) {
   canvas.onkeydown = e => { const m = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, .25], ArrowDown: [0, -.25] }[e.key]; if (!m) return; e.preventDefault(); if (play) { v.to.x = U.ca.value.x; v.to.y = U.ca.value.y; toggle(false); } v.to.x = Math.max(-1, Math.min(1, v.to.x + m[0])); v.to.y = Math.max(-1, Math.min(1, v.to.y + m[1])); wake(); };
   const toggle = p => { if (play && !p) { v.to.x = U.ca.value.x; v.to.y = U.ca.value.y; } play = p; $('#pause').textContent = play ? 'Pause' : 'Play'; wake(); };
   $('#pause').onclick = () => toggle(!play); if (still.matches) $('#pause').hidden = true;
-  row.innerHTML = SCENES.map((x, i) => `<button data-scene="${i}" aria-pressed="${!i}"><img src="assets/brochure/thumb-${x.id}.webp" width="320" height="200" alt="">${x.name}</button>`).join('');
-  row.onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.scene); };
+  row.innerHTML = SCENES.map((x, i) => `<button data-scene="${i}" aria-label="${x.name}" aria-pressed="${!i}"><img src="assets/brochure/thumb-${x.id}.webp" width="320" height="200" alt="">${x.name}</button>`).join('');
+  row.onclick = e => { const b = e.target.closest('button'); if (b) visit(+b.dataset.scene); };
   v.state = () => ({ at, next, name: SCENES[at]?.id, cam: U.ca.value.toArray(), play }); return v;
 }

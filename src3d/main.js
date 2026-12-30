@@ -18,7 +18,7 @@ const start = () => {
     new IntersectionObserver(([e]) => { v.near = e.isIntersecting; if (v.near) wake(); }).observe(canvas); views.push(v); return v;
   };
   const draw = v => {
-    const r = Math.min(devicePixelRatio, innerWidth < 700 ? 1.75 : 2), w = Math.round(v.canvas.clientWidth * r), h = Math.round(v.canvas.clientHeight * r); if (!w || !h) return;
+    const r = Math.min(devicePixelRatio, innerWidth < 700 ? 1.75 : 2, v.cap || 9), w = Math.round(v.canvas.clientWidth * r), h = Math.round(v.canvas.clientHeight * r); if (!w || !h) return;
     if (w > W || h > H) gl.setSize(W = Math.max(W, w), H = Math.max(H, h), false);
     if (v.canvas.width !== w || v.canvas.height !== h) { v.canvas.width = w; v.canvas.height = h; }
     if (v.paint) { gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); if (!v.paint(w, h)) return; copy(v, w, h); return; }
@@ -30,8 +30,8 @@ const start = () => {
     gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.clear(); gl.render(v.s, c);
     copy(v, w, h);
   };
-  const copy = (v, w, h) => { v.ctx.clearRect(0, 0, w, h); v.ctx.drawImage(gl.domElement, 0, H - h, w, h, 0, 0, w, h); if (!v.shown) { v.shown = true; v.canvas.closest('.d3').classList.add('ready'); } };
-  const blend = (v, a, b, w, h, o) => { v.ctx.globalAlpha = o; v.ctx.imageSmoothingQuality = 'low'; v.ctx.drawImage(gl.domElement, 0, H - b, a, b, 0, 0, w, h); v.ctx.globalAlpha = 1; if (!v.shown) { v.shown = true; v.canvas.closest('.d3').classList.add('ready'); } };
+  const copy = (v, w, h) => { v.ctx.clearRect(0, 0, w, h); v.ctx.drawImage(gl.domElement, 0, H - h, w, h, 0, 0, w, h); if (!v.shown) { v.shown = true; v.canvas.classList.add('shown'); v.canvas.closest('.d3').classList.add('ready'); } };
+  const blend = (v, a, b, w, h, o) => { v.ctx.globalAlpha = o; v.ctx.imageSmoothingQuality = 'low'; v.ctx.drawImage(gl.domElement, 0, H - b, a, b, 0, 0, w, h); v.ctx.globalAlpha = 1; if (!v.shown) { v.shown = true; v.canvas.classList.add('shown'); v.canvas.closest('.d3').classList.add('ready'); } };
   let raf = 0, last = 0;
   const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } };
   const loop = time => {
