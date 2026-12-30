@@ -33,6 +33,7 @@ The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 | File | What it does |
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Page, styles and general behaviour |
+| `film.js` | YouTube film behind the opening. The video and the seconds shown are set by `film` in `config.js` |
 | `popup.js` | Enquiry popup with OTP. Opens at the prices, or after more than half the page |
 | `src3d/plot.js` | The scroll story, the villa, its rooms and the features that fit each plot size |
 | `src3d/map.js` | 3D route map |
