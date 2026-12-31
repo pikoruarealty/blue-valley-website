@@ -33,7 +33,7 @@ The four groups of buyers count equally: families who want a villa or weekend ho
 
 The owner judges this work by enquiries. Every run includes **at least one change aimed directly at enquiries**, and every other change says how it leads to more of them.
 
-- `generate_lead` fires when the popup has checked the code and saved the enquiry. `form_whatsapp` fires when the form on a page opens WhatsApp with the details; whether the visitor then sent it is not known. `whatsapp_click` and `phone_click` are taps on the WhatsApp and phone links.
+- `generate_lead` fires when an enquiry has been saved, by the popup after its code or by the form on a page without one (`lead_source` says which). `form_whatsapp` fires only when saving failed and the visitor opened WhatsApp instead. `whatsapp_click` and `phone_click` are taps on the WhatsApp and phone links.
 - `data/seo/latest.json` has, under `analytics.current`: `enquiriesByLandingPage`, `enquiriesByPage`, `enquiriesBySource`, `enquiriesByDevice` and `enquiriesByForm`, next to `landingPages`, `sources` and `devices`. Work out enquiry rates for your own analysis, **never in the repository**.
 - **Busy pages that rarely convert come first.** Usually the page does not answer price, size, papers or "can I visit" early enough, or offers no clear next step.
 - Pages and sources that convert well: bring them more of the same visitors, with better rankings, links from busy pages and AI citations.

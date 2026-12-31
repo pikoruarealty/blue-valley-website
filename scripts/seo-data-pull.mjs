@@ -34,7 +34,7 @@ const WINDOW_DAYS = 28;
 const ROW_LIMIT = 1000;
 const SITEMAP_URL = "https://www.goyalbluevalley.com/sitemap.xml";
 // Sent by popup.js, enquire.js and analytics.js: the first after an enquiry was saved. form_whatsapp
-// means that the page form opened WhatsApp with the details; whether it was sent there is not known.
+// means that the page form could not save the enquiry and the visitor opened WhatsApp instead.
 const LEAD_EVENT = "generate_lead";
 const CONTACT_EVENTS = ["form_whatsapp", "whatsapp_click", "phone_click"];
 

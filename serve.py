@@ -59,6 +59,9 @@ def person(d):
     dial, email = re.sub(r"\D", "", str(d.get("dial", "91"))), str(d.get("email", "")).strip().lower()
     if dial == "91" and len(phone) > 10:
         phone = re.sub(r"^(0091|91|0)", "", phone)
+    typed = str(d.get("phone", "")).strip()
+    if "dial" not in d and typed.startswith("+") and not typed.startswith("+91"):  # the form on the pages has one box for the whole number
+        dial, phone = phone[:1], phone[1:]
     size = str(d.get("plot_size", "Not sure yet"))
     if not 2 <= len(name) <= 80 or not any(c.isalpha() for c in name):
         raise Problem(400, "Please enter your name.", field="name")
