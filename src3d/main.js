@@ -65,5 +65,8 @@ const start = () => {
 
   window.__d3 = { views, info: gl.info };
 };
-// Start as soon as the opening picture is on the screen, without waiting for everything else on the page
-const first = document.querySelector('.hero img'); Promise.race([first.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => setTimeout(start, 0)));
+// All 3D is below the opening picture and keeps a phone busy while it is built. So it starts at the visitor's first move, touch, key or scroll,
+// or after ten quiet seconds. A visitor who arrives further down the page gets it at once.
+const signs = ['pointermove', 'touchstart', 'wheel', 'scroll', 'keydown']; let begun = false;
+const begin = () => { if (begun) return; begun = true; signs.forEach(e => removeEventListener(e, begin)); requestAnimationFrame(() => setTimeout(start, 0)); }; // after the page has answered the touch itself
+signs.forEach(e => addEventListener(e, begin, { passive: true })); if (scrollY > 40 || location.hash) begin(); else addEventListener('load', () => setTimeout(begin, 10e3));

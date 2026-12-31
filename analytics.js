@@ -7,7 +7,8 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date()); gtag('config', id);
-  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.append(s);
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; 
+  const load = () => document.head.append(s); if (document.readyState === 'complete') load(); else addEventListener('load', load); // after the page itself; what happens before is kept in dataLayer
   window.bvTrack = (name, more = {}) => gtag('event', name, more);
   addEventListener('click', e => {
     const a = e.target.closest?.('a[href]'); if (!a) return;
