@@ -22,7 +22,7 @@
    <div class="pfield"><label for="pphone">Mobile number</label><span class="pno"><span class="pdial"><b aria-hidden="true">+91</b><select name="dial" aria-label="Country code">${COUNTRIES}</select></span><input id="pphone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required></span></div>
    <label><span class="pmail">Email</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" required></label>
    <label class="pbud">Your budget<select name="budget" required><option value="">Choose a range</option>${BUDGETS.map(b => `<option>${b}</option>`).join('')}</select></label>
-   <label class="chk"><input type="checkbox" name="consent" required><span>I agree to be contacted about this enquiry, as described in the <a href="privacy.html" target="_blank">privacy policy</a>.</span></label>
+   <label class="chk"><input type="checkbox" name="consent" required><span>I agree to be contacted about this enquiry, as described in the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
    <p class="perr" role="alert"></p><button class="btn">Next: get OTP</button>${S.projectRera ? '' : '<p class="pnote">We have no RERA number to show for this project yet. Check it before paying anything.</p>'}</form>
   <form class="p2" novalidate hidden><h2 tabindex="-1">Enter your code</h2><p><span class="pto"></span> <button type="button" class="plink pback">Change</button></p>
    <p class="ptest" hidden></p>
@@ -57,7 +57,7 @@
       if (code.value.length < 6) { fail(two, 'Enter all 6 digits.', code); return; }
       const r = await call('/api/otp/verify', { id, code: code.value }); if (over) return;
       if (!r.ok) { if (r.again) count(0); fail(two, r.error, code); code.value = ''; paint(); return; }
-      keep('done', 1); clearInterval(tick); step(q('.p3')); setTimeout(shut, 2600);
+      keep('done', 1); window.bvTrack?.('generate_lead', { lead_source: 'popup' }); clearInterval(tick); step(q('.p3')); setTimeout(shut, 2600);
     });
     const local = () => { // check here first so mistakes show at once
       const n = one.phone.value.replace(/\D/g, ''), p = n.length > 10 ? n.replace(/^(0091|91|0)/, '') : n;

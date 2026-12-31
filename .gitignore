@@ -6,3 +6,7 @@ settings.json
 node_modules/
 __pycache__/
 *.log
+
+# The weekly SEO agent: private traffic data and hand-off files
+data/
+.seo-run/

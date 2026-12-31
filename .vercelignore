@@ -1,0 +1,12 @@
+# Files the website does not need. Without this list anyone could open them on the live site.
+/.github
+/docs
+/pages
+/scripts
+/src3d
+/data
+/.seo-run
+/private
+/serve.py
+/README.md
+/CLAUDE.md
