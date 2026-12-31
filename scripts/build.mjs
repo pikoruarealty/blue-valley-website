@@ -70,7 +70,7 @@ const social = ({ title, description, url, share, type }) => `<link rel="canonic
 
 const part = (name) => { const m = home.match(new RegExp(`<!--${name}-->([\\s\\S]*?)<!--/${name}-->`)); if (!m) throw new Error(`index.html: the part between <!--${name}--> and <!--/${name}--> is missing`); return m[1]; };
 const absolute = (html) => html.replace(/(src|srcset|href)="(assets\/|privacy\.html)/g, (_, a, b) => `${a}="/${b === 'privacy.html' ? 'privacy' : b}`);
-const footLinks = (now) => `<nav class="map" aria-label="All pages">${[{ path: '/', name: 'Blue Valley home' }, ...pages].map((p) => `<a href="${p.path}"${p.path === now ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`).join('')}</nav>`;
+const footLinks = (now) => `<div class="map" role="navigation" aria-label="All pages">${[{ path: '/', name: 'Blue Valley home' }, ...pages].map((p) => `<a href="${p.path}"${p.path === now ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`).join('')}</div>`; // not a <nav>: styles.css turns every <nav> into the phone menu
 
 function render(page) {
   const url = SITE + page.path, body = fill(page.body, page.file), questions = faqs(body), [w, h] = size(page.image);
