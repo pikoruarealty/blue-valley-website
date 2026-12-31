@@ -1,7 +1,7 @@
 // Enquiry popup with a one-time code: SMS for Indian numbers, email for every other country (see api/otp/).
-// Opens 20 seconds after the page and has no close button. Shown until the visitor completes it once in this browser.
+// Opens 35 seconds after the page and has no close button. Shown until the visitor completes it once in this browser.
 {
-  const AFTER = 20e3, S = window.SITE || {}, now = () => Date.now();
+  const AFTER = 35e3, S = window.SITE || {}, now = () => Date.now();
   const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('bv_' + k) : localStorage.setItem('bv_' + k, v); } catch { return null; } }; // private browsing can block storage
   const known = () => keep('done');
   window.bvEnquired = () => keep('done', 1); // the main form calls this, so people who already wrote are not asked again
@@ -71,7 +71,7 @@
     const bar = innerWidth - document.documentElement.clientWidth; if (bar > 0) document.body.style.paddingRight = bar + 'px'; document.documentElement.classList.add('held');
     paint(); d.showModal(); q('#poph').focus({ preventScroll: true });
   };
-  // After 20 seconds, once the page is visible, no other window is open and nobody is typing in the main form
+  // After 35 seconds, once the page is visible, no other window is open and nobody is typing in the main form
   const main = document.getElementById('form'), typing = () => { const a = document.activeElement; return main.contains(a) && a.matches('input,select') || main.elements.name.value || main.phone.value; };
   const due = () => { if (known()) return; if (document.hidden || document.querySelector('dialog[open]') || typing()) return setTimeout(due, 2000); open(); };
   if (main) setTimeout(due, AFTER);

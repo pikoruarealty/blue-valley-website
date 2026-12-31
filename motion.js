@@ -11,7 +11,7 @@
       const lines = [...h.children].map(l => { const m = document.createElement('span'); m.className = 'mask'; l.replaceWith(m); m.append(l); wrapped.push([m, l]); return l; });
       gsap.from(lines, { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: .13, scrollTrigger: { trigger: h, start: 'top 86%', once: true } });
     });
-    all('main h3:not(.sr)').filter(h => !h.closest('.story,.stage')).concat(all('.open .lead,.makers .lead,.ledger div,.steps li,.reach li,.stats div,.dev,.amt')).forEach(e => gsap.from(e, { y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: e, start: 'top 90%', once: true } }));
+    all('main h3:not(.sr)').filter(h => !h.closest('.story,.stage')).concat(all('.open .lead,.makers .lead,.ledger div,.steps li,.reach li,.points li,.quote,.stats div,.dev,.amt')).forEach(e => gsap.from(e, { y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: e, start: 'top 90%', once: true } }));
 
     // Pictures open like a shutter and settle; the picture inside drifts a little against the page
     all('.slow figure>:is(div,picture),.prog figure>div,.screen').forEach(b => {
