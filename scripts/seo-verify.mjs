@@ -12,8 +12,8 @@ const hidden = readFileSync('.vercelignore', 'utf8').split('\n').map((l) => l.tr
 const isFile = (f) => existsSync(f) && statSync(f).isFile();
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), go = (status, file, type) => { res.writeHead(status, { 'content-type': type ?? TYPES[extname(file)] ?? 'application/octet-stream' }); res.end(isFile(file) ? readFileSync(file) : ''); };
-  if (hidden.some((h) => path === h || path.startsWith(`${h}/`)) || path.startsWith('/.') || path.includes('..')) return go(404, '404.html');
   if (path !== '/' && (path.endsWith('.html') || path.endsWith('/'))) { res.writeHead(308, { location: path.replace(/(?:\/index)?\.html$|\/$/, '') || '/' }); return res.end(); } // cleanUrls and trailingSlash in vercel.json
+  if (hidden.some((h) => path === h || path.startsWith(`${h}/`)) || path.startsWith('/.') || path.includes('..')) return go(404, '404.html');
   const file = path === '/' ? 'index.html' : normalize(path.slice(1));
   if (isFile(`${file}.html`)) return go(200, `${file}.html`);
   return isFile(file) ? go(200, file) : go(404, '404.html');

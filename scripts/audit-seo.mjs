@@ -63,7 +63,12 @@ const robots = await (await get('/robots.txt')).text();
 if (!robots.includes(`${site}/sitemap.xml`) || /Disallow: \/\s*$/m.test(robots)) problems.push('robots.txt is wrong');
 const llms = await (await get('/llms.txt')).text();
 for (const url of urls) if (!llms.includes(`(${url})`)) problems.push(`llms.txt does not list ${url}`);
-for (const path of ['/this-page-does-not-exist', '/docs/SEO_AGENT.md', '/scripts/build.mjs', '/pages/location.html', '/serve.py', '/README.md']) if ((await get(path)).status !== 404) problems.push(`${path} should answer 404`);
+// Vercel first redirects /x.html to /x, also for a file it does not have.
+for (const path of ['/this-page-does-not-exist', '/docs/SEO_AGENT.md', '/scripts/build.mjs', '/pages/location.html', '/serve.py', '/README.md']) {
+  const first = await get(path);
+  const { status } = first.status === 308 ? await get(path.replace(/\.html$/, '')) : first;
+  if (status !== 404) problems.push(`${path} should answer 404`);
+}
 
 if (problems.length) { console.error(problems.sort().join('\n')); console.error(`\n[audit] FAIL: ${problems.length} problems on ${urls.length} pages`); process.exit(1); }
 console.log(`[audit] PASS: ${urls.length} pages and ${links.size} internal links`);
