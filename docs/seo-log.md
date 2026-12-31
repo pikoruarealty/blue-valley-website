@@ -4,6 +4,33 @@ Every SEO change, with the period to compare against and a day to check what it 
 
 Until 31 December 2026 the website told Google not to show it, and it had neither Search Console nor Google Analytics. The first entries therefore have nothing to compare against.
 
+### 2026-12-31: Guide on visiting a plot
+- **Pages:** /guides/site-visit-checklist, linked from /guides
+- **Change:** New guide: what to bring, check and ask on the land, how far it is around a plot of each size, and how to visit Blue Valley. The first button opens the form with "A site visit" chosen.
+- **Why:** Aimed directly at enquiries: a visit is the step before a purchase. No page of ours covered the visit as a whole. The three pages compared were a list for finished buildings and two general buying guides with a short part on the visit.
+- **Metric to watch:** Site visit enquiries by people who arrive on or pass through this page, and the searches it appears for.
+- **Baseline:** No data yet.
+- **Check on:** 2027-01-31
+- **Result:**
+
+### 2026-12-31: Guide on maintenance charges
+- **Pages:** /guides/plot-maintenance-charges, linked from /guides
+- **Change:** New guide: what the charges pay for in a plotted scheme, three ways to work them out, what the RERA Act says, and eight questions to ask. The first button asks for the cost sheet.
+- **Why:** The pages compared explain flats and hardly mention plots. Buyers ask about upkeep before they pay, and we have no figure for Blue Valley, so the page says so and leads to the cost sheet.
+- **Metric to watch:** Whether the guide is indexed, the searches on maintenance and plots it appears for, and cost sheet enquiries from it.
+- **Baseline:** No data yet.
+- **Check on:** 2027-01-31
+- **Result:**
+
+### 2026-12-31: Guide on plot, villa or flat
+- **Pages:** /guides/plot-villa-or-flat, linked from /guides
+- **Change:** New guide with a table side by side, who each choice suits, how to compare the cost of the finished home, and who repairs faults.
+- **Why:** A question of decision that AI assistants like to answer. The pages compared treat it mostly as an investment, or lead to one project. It brings families who are still deciding to the page on villa and weekend home plots.
+- **Metric to watch:** Whether the guide is indexed, the searches it appears for, visits from AI assistants, and how many readers go on to /weekend-homes.
+- **Baseline:** No data yet.
+- **Check on:** 2027-01-31
+- **Result:**
+
 ### 2026-12-31: Opened to Google and AI assistants
 - **Pages:** all
 - **Change:** The "do not index" setting is gone. New sitemap, robots.txt, llms.txt, structured data, one main address per page, and sharing pictures. The Vercel address stays out of Google.
