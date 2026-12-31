@@ -1,5 +1,5 @@
 // Google Analytics. Does nothing until "ga4" is filled in in config.js, and never on a test address.
-// Events: generate_lead (an enquiry was saved), form_whatsapp (the form opened WhatsApp), whatsapp_click, phone_click.
+// Events: generate_lead (an enquiry was saved), form_whatsapp (saving failed, so the visitor opened WhatsApp), whatsapp_click, phone_click.
 // Never send a name, number or email address here.
 (() => {
   const id = window.SITE?.ga4;

@@ -22,30 +22,32 @@ document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click'
 $('topic').onchange = dates; dates();
 $('date').onclick = () => { try { $('date').showPicker(); } catch { /* the browser opens its own */ } };
 
-// Enquiry form: posts to formEndpoint if set, otherwise opens WhatsApp with the details filled in
+// Enquiry form: saved by api/enquiry.mjs, or sent to formEndpoint if that is set. If saving fails, the visitor can send the same details on WhatsApp
 const now = new Date(), pad = n => String(n).padStart(2, '0');
 $('date').min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 $('form').onsubmit = async e => {
   e.preventDefault();
   if ($('topic').value !== WANT.visit) $('date').value = '';
-  const data = new FormData(e.target), msg = $('msg');
-  if (S.formEndpoint) {
-    $('send').disabled = true; msg.textContent = 'Sending…';
-    try {
-      const r = await fetch(S.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw 0;
-      msg.textContent = 'Thank you. Your enquiry has been sent.'; e.target.reset(); window.bvEnquired?.(); window.bvTrack?.('generate_lead', { lead_source: 'page' });
-    } catch { msg.textContent = 'Your enquiry was not sent. Please try again' + (S.phone ? ' or call ' + S.phone : '') + '.'; }
-    $('send').disabled = false;
-  } else if (S.whatsapp) {
-    const t = `Blue Valley enquiry\nName: ${data.get('name')}\nMobile: ${data.get('phone')}\nPlot size: ${data.get('plot_size')}\nInterested in: ${data.get('interest')}${data.get('interest') === WANT.visit ? '\nVisit date: ' + (data.get('visit_date') || 'Flexible') : ''}`;
-    window.bvTrack?.('form_whatsapp'); window.open('https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
-    msg.textContent = 'WhatsApp should have opened with your details. Press send there to finish.'; window.bvEnquired?.();
-  } else { // serve.py saves it in private/leads.csv
-    $('send').disabled = true; msg.textContent = 'Sending…'; let r = {};
-    try { r = await (await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(data), consent: true }) })).json(); } catch { /* handled below */ }
-    msg.textContent = r.ok ? 'Thank you. Your enquiry has been saved.' : r.error || 'Your enquiry was not sent, because the server could not be reached. Please try again' + (S.phone ? ' or call ' + S.phone : '') + '.';
-    if (r.ok) { e.target.reset(); window.bvEnquired?.(); window.bvTrack?.('generate_lead', { lead_source: 'page' }); } $('send').disabled = false;
+  const form = e.target, data = new FormData(form), msg = $('msg'); let r = {};
+  $('send').disabled = true; msg.textContent = 'Sending…';
+  try {
+    if (location.protocol === 'file:') throw 0;
+    const to = S.formEndpoint ? [S.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } }]
+      : ['/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(data), consent: true, page: location.pathname }) }];
+    const answer = await fetch(to[0], { ...to[1], signal: AbortSignal.timeout?.(20000) });
+    r = S.formEndpoint ? { ok: answer.ok } : await answer.json();
+  } catch { /* handled below */ }
+  $('send').disabled = false;
+  if (r.ok) {
+    msg.textContent = 'Thank you. Your enquiry has been saved, and we will call you.'; form.reset(); dates(); window.bvEnquired?.(); window.bvTrack?.('generate_lead', { lead_source: 'page' });
+  } else if (r.field) { // a mistake in one box
+    msg.textContent = r.error; form.elements[r.field]?.focus();
+  } else {
+    msg.textContent = (r.chat ? r.error : 'Your enquiry could not be saved.') + (S.whatsapp ? ' Please send it on WhatsApp instead: ' : S.phone ? ' Please call ' + S.phone + '.' : ' Please try again.');
+    if (!S.whatsapp) return;
+    const a = document.createElement('a'), v = n => data.get(n);
+    a.href = chat(`Blue Valley enquiry\nName: ${v('name')}\nMobile: ${v('phone')}\nPlot size: ${v('plot_size')}\nInterested in: ${v('interest')}${v('interest') === WANT.visit ? '\nVisit date: ' + (v('visit_date') || 'Flexible') : ''}`);
+    a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open WhatsApp'; a.onclick = () => { window.bvTrack?.('form_whatsapp'); window.bvEnquired?.(); }; msg.append(a);
   }
 };
 }
