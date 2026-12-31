@@ -26,7 +26,7 @@
    <p class="perr" role="alert"></p><button class="btn">Next: get OTP</button>${S.projectRera ? '' : '<p class="pnote">We have no RERA number to show for this project yet. Check it before paying anything.</p>'}</form>
   <form class="p2" novalidate hidden><h2 tabindex="-1">Enter your code</h2><p><span class="pto"></span> <button type="button" class="plink pback">Change</button></p>
    <p class="ptest" hidden></p>
-   <label class="pcode"><span class="sr">6-digit code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"><span class="pcells" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label>
+   <label class="pcode"><span class="sr">6-digit code</span><input name="code" inputmode="numeric" autocomplete="one-time-code"><span class="pcells" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label>
    <p class="perr" role="alert"></p><button class="btn">Verify</button><button type="button" class="plink pagain"></button></form>
   <div class="p3" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" pathLength="1"/><path d="M24 41l11 11 22-24" pathLength="1"/></svg><h2 tabindex="-1" role="status">Verified</h2><p>Thank you. Your enquiry has been saved.</p></div>
  </div></div>`;

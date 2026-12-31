@@ -2,7 +2,7 @@
 import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export const SITE = 'blue-valley', // written in job_id, so every lead shows which site it came from
-  LIFE = 300, RESEND = 30, TRIES = 5; // seconds, seconds, wrong codes
+  LIFE = 600, RESEND = 30, TRIES = 5; // seconds, seconds, wrong codes
 const BUDGETS = ['₹50 Lakh – ₹75 Lakh', '₹75 Lakh – ₹1 Cr', '₹1 Cr – ₹1.5 Cr', '₹1.5 Cr – ₹2 Cr', 'Above ₹2 Cr']; // same list as popup.js and serve.py
 const PER_PERSON = 4, PER_ADDRESS = 20; // codes an hour, for one number or email, and for one internet connection
 export const env = (...names) => { for (const n of names) { const v = process.env[n]?.trim(); if (v) return v; } return ''; };
@@ -27,7 +27,8 @@ export const handle = job => async request => {
   } catch (e) {
     if (e instanceof Problem) return reply(e.status, { ok: false, error: e.message, ...e.more });
     console.error('[otp]', e?.message || e);
-    return reply(500, { ok: false, error: 'Something went wrong on our side. Please try again.' });
+    const ref = /"code":\s*"(\w+)"/.exec(e?.message || '')?.[1]; // the database's error number, so a screenshot shows the cause
+    return reply(500, { ok: false, error: `Something went wrong on our side. Please try again.${ref ? ` (Ref: ${ref})` : ''}` });
   }
 };
 
@@ -72,7 +73,7 @@ export async function newCode(who, request) {
   if (wait > 0) throw new Problem(429, `Please wait ${wait} seconds before asking for another code.`, { wait });
   if (rows.length >= most || hour(mine) >= PER_PERSON || hour(rows.filter(r => r.ip_hash === ip)) >= PER_ADDRESS) throw new Problem(429, 'Too many codes were requested.', { chat: true });
   const id = randomUUID(), code = String(randomInt(0, 1e6)).padStart(6, '0');
-  if (mine.length) await db(`otp_challenges?phone=eq.${encodeURIComponent(to)}&lead_data->>site=eq.${SITE}&used_at=is.null`, 'PATCH', { used_at: new Date(now).toISOString() }); // an older code stops working
+  if (mine.length && who.via === 'sms') await db(`otp_challenges?phone=eq.${encodeURIComponent(to)}&lead_data->>site=eq.${SITE}&used_at=is.null`, 'PATCH', { used_at: new Date(now).toISOString() }); // an older SMS code stops working. Older email codes stay valid: emails can arrive late or out of order
   await db('otp_challenges', 'POST', { id, phone: to, otp_digest: digest(id, code), lead_data: who, ip_hash: ip, expires_at: new Date(now + LIFE * 1000).toISOString() });
   return { id, code };
 }
@@ -93,12 +94,19 @@ export async function checkCode(id, code) {
   if (row.otp_digest.startsWith('2factor:')) {
     try { const b = await twoFactor(`VERIFY/${encodeURIComponent(row.otp_digest.slice(8))}/${code}`); right = b.Status === 'Success' && /^OTP Matched$/i.test(String(b.Details).trim()); } // an expired code also answers "Success"
     catch (e) { console.error('[otp]', e.message); throw new Problem(502, 'We could not check the code. Please press Verify again.'); }
-  } else right = same(row.otp_digest, digest(id, code));
+  } else {
+    right = same(row.otp_digest, digest(id, code));
+    if (!right) { // perhaps the code from an earlier email to this same address
+      const since = new Date(Date.now() - LIFE * 1000).toISOString(), older = await db(`otp_challenges?phone=eq.${encodeURIComponent(row.phone)}&lead_data->>site=eq.${SITE}&used_at=is.null&created_at=gte.${since}&select=id,otp_digest,lead_data`);
+      right = older.some(o => o.lead_data.email === row.lead_data.email && same(o.otp_digest, digest(o.id, code)));
+    }
+  }
   if (!right) {
     const left = TRIES - row.attempts - 1;
     throw left ? new Problem(400, `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`) : new Problem(410, 'Too many wrong codes. Please ask for a new one.', { again: true });
   }
   if (!(await db(`otp_challenges?id=eq.${id}&used_at=is.null`, 'PATCH', { used_at: new Date().toISOString(), otp_digest: digest(id, code) })).length) throw old(); // from here the code can be checked without 2Factor, see reopen
+  if (row.lead_data.via === 'email') await db(`otp_challenges?phone=eq.${encodeURIComponent(row.phone)}&lead_data->>site=eq.${SITE}&used_at=is.null`, 'PATCH', { used_at: new Date().toISOString() }).catch(() => {}); // the earlier emails are finished too
   return row.lead_data;
 }
 export const reopen = id => db(`otp_challenges?id=eq.${id}`, 'PATCH', { used_at: null }); // the enquiry was not saved: let the visitor press Verify again
@@ -108,8 +116,12 @@ const proof = w => w.via === 'sms' ? 'Mobile checked by SMS code' : 'Email check
 export async function saveLead(w) { // the table all the micro-sites share; crm_synced and the other columns are left to the CRM sync
   const [first, ...rest] = w.name.split(' ');
   const row = { job_id: SITE, name: w.name, first_name: first, last_name: rest.join(' ') || null, phone: w.dial === '91' ? w.phone : `+${w.dial}${w.phone}`, email: w.email || null,
-    requirement: 'Residential Plot', budget: w.budget, message: proof(w), source: 'lead_gate', verified_at: new Date().toISOString() };
-  await db('microsite_leads', 'POST', row);
+    requirement: 'Residential Plot', budget: w.budget, message: proof(w) + (w.dial === '91' ? '' : `\nFull number: +${w.dial} ${w.phone}`), source: 'lead_gate', verified_at: new Date().toISOString() };
+  try { await db('microsite_leads', 'POST', row); } catch (e) {
+    if (w.dial === '91' || !/"(23514|22001|22P02)"/.test(e.message)) throw e; // the table may accept only plain 10-digit numbers: the full number is in message
+    console.error('[lead] phone format refused, saved without the country code:', e.message);
+    await db('microsite_leads', 'POST', { ...row, phone: (w.dial + w.phone).slice(-10) });
+  }
 }
 
 // ---------- sending ----------
@@ -144,11 +156,11 @@ export const page = (hidden, body) => `<!doctype html><html lang="en"><head><met
 <tr><td style="padding:18px 36px 28px;font:12px/1.6 Arial,sans-serif;color:#66625A;border-top:1px solid #DED5C5">Sent because this address was entered on the Blue Valley enquiry form. Independent project information website, not the official website of Goyal &amp; Co.</td></tr>
 </table></td></tr></table></body></html>`;
 export const sendEmail = (w, code) => brevo([{ email: w.email }], `${code} is your Blue Valley code`,
-  page('Your code works for 5 minutes.', `<p style="margin:0 0 10px;font:28px/1.25 Didot,'Bodoni MT',Georgia,serif;color:#10232D">Confirm your email</p>
+  page('Your code works for 10 minutes.', `<p style="margin:0 0 10px;font:28px/1.25 Didot,'Bodoni MT',Georgia,serif;color:#10232D">Confirm your email</p>
 <p style="margin:0 0 24px">Enter this code on the Blue Valley website to complete your enquiry.</p>
 <p style="margin:0 0 24px;padding:20px 0;border-top:1px solid #B49A70;border-bottom:1px solid #B49A70;text-align:center;font:bold 38px/1.1 'Courier New',monospace;letter-spacing:10px;color:#10232D">${code}</p>
-<p style="margin:0">It works for 5 minutes. Our team will never ask you for this code. If you did not request it, ignore this email.</p>`),
-  `Your Blue Valley code is ${code}\n\nEnter it on the website within 5 minutes. Our team will never ask you for this code. If you did not request it, ignore this email.`); // the visitor's name is left out: strangers could use it to send their own text to someone
+<p style="margin:0">It works for 10 minutes. Our team will never ask you for this code. If you did not request it, ignore this email.</p>`),
+  `Your Blue Valley code is ${code}\n\nEnter it on the website within 10 minutes. Our team will never ask you for this code. If you did not request it, ignore this email.`); // the visitor's name is left out: strangers could use it to send their own text to someone
 /** Tells the team about a saved lead, if LEAD_NOTIFY_EMAIL (or ADMIN_EMAIL) is set. */
 export async function tellTeam(w) {
   const to = env('LEAD_NOTIFY_EMAIL', 'ADMIN_EMAIL').split(',').map(e => ({ email: e.trim() })).filter(e => e.email); if (!to.length) return;
