@@ -9,6 +9,6 @@ window.SITE = {
   film: { id: "a4q3DngfnQw", from: 26, to: 57 }, // Walkthrough film from YouTube: video id, and the seconds to show. Use film: null to hide it
   projectRera: "",        // Gujarat RERA project registration number
   agentRera: "",          // Your RERA agent number, if you are a broker
-  ga4: "",                // Google Analytics measurement ID, e.g. "G-XXXXXXXXXX". Empty: no analytics is loaded
+  ga4: "G-7TVPZKNH44",                // Google Analytics measurement ID, e.g. "G-XXXXXXXXXX". Empty: no analytics is loaded
   formEndpoint: ""        // Optional: URL that accepts the enquiry form as a POST (Formspree, your CRM...)
 };
