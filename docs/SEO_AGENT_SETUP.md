@@ -11,7 +11,7 @@ Paste keys and tokens **only** into GitHub's secret form or the command in part 
 ## 1. GitHub: allow it to open pull requests (as `pikoruarealty`)
 
 1. Open the repository and click **Settings** > **Actions** > **General**.
-2. Under **Workflow permissions** choose **Read and write permissions**.
+2. Leave **Workflow permissions** on **Read repository contents and packages permissions**. The workflow asks for more only where it needs it.
 3. Tick **Allow GitHub Actions to create and approve pull requests**.
 4. Click **Save**.
 5. **Settings** > **Secrets and variables** > **Actions** > **Variables** > **New repository variable**: name `SEO_AUTO_PUBLISH`, value `on`.
