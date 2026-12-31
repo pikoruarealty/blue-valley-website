@@ -29,7 +29,7 @@ Opening `index.html` directly shows the pages, but OTP and enquiries need the se
 ## Set it up
 
 - `config.js`: business name, phone, WhatsApp, email, RERA numbers and the Google Analytics ID.
-- Enquiry popup: opens after 20 seconds, without a close button. Indian numbers get the code by SMS (2Factor), other countries by email (Brevo). Verified enquiries go to the Supabase project shared by the micro-sites, table `microsite_leads` with `job_id` = `blue-valley`. Codes use `otp_challenges`. Until the keys below are set, the popup offers WhatsApp instead.
+- Enquiry popup: opens after 35 seconds, without a close button. Indian numbers get the code by SMS (2Factor), other countries by email (Brevo). Verified enquiries go to the Supabase project shared by the micro-sites, table `microsite_leads` with `job_id` = `blue-valley`. Codes use `otp_challenges`. Until the keys below are set, the popup offers WhatsApp instead.
 - On your computer the popup is in test mode: nothing is sent and the code is shown on screen.
 
 Add these in Vercel, Project, Settings, Environment Variables, then redeploy. Never put them in a file here.

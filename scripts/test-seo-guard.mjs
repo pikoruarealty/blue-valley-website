@@ -14,6 +14,8 @@ function edit(file, from, to) {
   if (after === before) throw new Error(`the test for ${file} changed nothing: ${from}`);
   return guard({ before: { [file]: before }, after: { [file]: after }, added: { [file]: lines(before, after) }, siteText });
 }
+/** Adds something between the questions on the home page. */
+const ask = (html) => edit(HOME, /(<section class="faq"[\s\S]*?<\/details>\n)/, (part) => `${part} ${html}\n`);
 const say = (text) => edit(PLACE, "</div></section>", `<p>${text}</p>\n</div></section>`);
 const touch = (file) => guard({ before: { [file]: "old" }, after: { [file]: "new" }, added: { [file]: ["new"] }, siteText });
 const create = (file, text) => guard({ before: {}, after: { [file]: text }, added: { [file]: text.split("\n") }, siteText });
@@ -22,12 +24,12 @@ const blocks = (label, result, because) => [label, result.problems.some((problem
 
 const cases = [
   passes("a normal sentence", say("The road is quiet in the morning.")),
-  passes("a price that is already on the site", say("The smallest plot is ₹54.64 lakh*.")),
+  passes("a price that is already on the site", say(`The smallest plot is ${read(HOME).match(/₹[\d.]+ lakh/)[0]}*.`)),
   passes("an official link", say('See <a href="https://gujrera.gujarat.gov.in">RERA</a>.')),
   passes("a link to the developer", say('See <a href="https://goyalco.com/blue-valley/">the developer</a>.')),
   passes("a new title on an inner page", edit(PRICE, /^title: .*$/m, "title: A title only this test uses")),
   passes("a new title on the home page", edit(HOME, /<title>[^<]*<\/title>/, "<title>A title only this test uses</title>")),
-  passes("a new question on the home page", edit(HOME, "<details><summary>Is the EOI refundable?", "<details><summary>Can I visit on a Sunday?</summary><p>Ask us for a day.</p></details>\n <details><summary>Is the EOI refundable?")),
+  passes("a new question on the home page", ask("<details><summary>A question only this test asks?</summary><p>Ask us for a day.</p></details>")),
   passes("the change log", touch("docs/seo-log.md")),
   passes("a new guide", create("pages/guides/new-guide.html", "---\ntitle: x\n---\n<p>Plain text.</p>")),
   passes("the page the build makes from it", create("guides/new-guide.html", "<script src=\"/page.js\"></script>")),
@@ -47,13 +49,13 @@ const cases = [
   blocks("hidden words", say('<span style="display:none">plots</span>'), "hidden text"),
   blocks("words for screen readers only", say('<span class="sr">plots</span>'), "hidden text"),
   blocks("a script in a new guide", create("pages/guides/new.html", "<script>x()</script>"), "code that loads"),
-  blocks("a distance", edit(PLACE, /<dd>10 km<\/dd>/, "<dd>5 km</dd>"), "only a person"),
+  blocks("a distance", edit(PLACE, /<dd>\d+ km<\/dd>/, "<dd>5 km</dd>"), "only a person"),
   blocks("the price list", edit(PRICE, "{{prices}}", ""), "only a person"),
-  blocks("a price in the table on the home page", edit(HOME, "₹54,63,764", "₹44,63,764"), "only a person"),
-  blocks("the opening line", edit(HOME, "Leaving Space.", "Saving Money."), "only a person"),
+  blocks("a price in the table on the home page", edit(HOME, /(<table[\s\S]*?₹)\d/, (part) => `${part}9`), "only a person"),
+  blocks("the opening line", edit(HOME, /<em>[^<]*<\/em><\/h1>/, "<em>words only this test uses.</em></h1>"), "only a person"),
   blocks("the RERA answer", edit(HOME, /<p id="reraText">[^<]*<\/p>/, '<p id="reraText">Yes.</p>'), "only a person"),
-  blocks("a script between the questions on the home page", edit(HOME, "<details><summary>Is the EOI refundable?", "<script src=x></script>\n <details><summary>Is the EOI refundable?"), "code that loads"),
-  blocks("a refresh to another site there", edit(HOME, "<details><summary>Is the EOI refundable?", "<meta http-equiv=refresh content=0>\n <details><summary>Is the EOI refundable?"), "code that loads"),
+  blocks("a script between the questions on the home page", ask("<script src=x></script>"), "code that loads"),
+  blocks("a refresh to another site there", ask("<meta http-equiv=refresh content=0>"), "code that loads"),
   blocks("the enquiry form", edit(HOME, 'id="phone" name="phone"', 'id="phone" name="tel"'), "only a person"),
   ...["config.js", "script.js", "enquire.js", "popup.js", "page.js", "analytics.js", "styles.css", "pages.css", "privacy.html", "404.html", "robots.txt", "vercel.json", ".vercelignore", "serve.py", "api/_lib.mjs", "api/otp/send.mjs", "scripts/build.mjs", "docs/SEO_AGENT.md", "docs/SEO_REVIEW.md", ".github/workflows/seo-agent.yml", "CLAUDE.md", "README.md", "google1234.html", "assets/aerial.webp", "pages/../api/x.html"].map((file) => blocks(file, touch(file), "not allowed to change")),
   blocks("a deleted page", guard({ before: { [PRICE]: "x" }, after: {}, added: {}, siteText }), "not allowed to delete"),

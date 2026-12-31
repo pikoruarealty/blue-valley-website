@@ -11,6 +11,12 @@ if (!S.whatsapp && !S.phone && !S.email) missing.push('phone, WhatsApp or email'
 const mine = /^(|localhost|127\..*|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*)$/.test(location.hostname); // the reminder is for you, not for visitors
 if (missing.length && mine) { $('draft').hidden = false; $('draft').textContent = 'Draft, not ready to publish. Add to config.js: ' + missing.join(', ') + '.'; }
 
+// WhatsApp message beside the round button: once per visit, after 10 seconds, for 12 seconds. A dot stays on the button. The page hides it near the top and beside the form (see .ping in styles.css)
+{ const ping = $('ping'), seen = v => { try { return v ? sessionStorage.setItem('bv_ping', 1) : sessionStorage.getItem('bv_ping'); } catch { return null; } };
+  const end = () => { seen(1); ping.classList.remove('show'); setTimeout(() => { ping.hidden = true; }, 500); };
+  if (S.whatsapp && !seen()) setTimeout(() => { ping.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { ping.classList.add('show'); $('chat').classList.add('news'); })); setTimeout(() => { if (!ping.matches(':hover,:focus-within')) end(); else ping.onmouseleave = end; }, 12e3); }, 10e3);
+  $('pingx').onclick = end; ping.querySelector('a').addEventListener('click', end); $('chat')?.addEventListener('click', end); }
+
 // Mobile menu
 const menu = open => { $('nav').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open); look(); };
 $('menu').onclick = () => menu(!$('nav').classList.contains('open'));
