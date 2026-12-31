@@ -26,7 +26,7 @@ Add these in Vercel, Project, Settings, Environment Variables, then redeploy. Ne
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Same as the other micro-sites |
 | `TWOFACTOR_API_KEY` | 2Factor API key |
-| `TWOFACTOR_TEMPLATE` | Optional: approved SMS template name, `GEN-TAMP` if empty |
+| `TWOFACTOR_TEMPLATE` | Optional: approved SMS template name. Leave it out to use 2Factor's own default |
 | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | Brevo v3 API key and a verified sender |
 | `OTP_SECRET` | Any long random text |
 | `LEAD_NOTIFY_EMAIL` | Optional: where new leads are emailed |

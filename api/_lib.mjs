@@ -89,11 +89,16 @@ export async function checkCode(id, code) {
   // Count the try before comparing, and only if nobody else just did: guesses sent all at once cannot get around the limit
   const counted = await db(`otp_challenges?id=eq.${id}&attempts=eq.${row.attempts}&used_at=is.null`, 'PATCH', { attempts: row.attempts + 1 });
   if (!counted.length) throw new Problem(409, 'Please try that code once more.');
-  if (!same(row.otp_digest, digest(id, code))) {
+  let right;
+  if (row.otp_digest.startsWith('2factor:')) {
+    try { const b = await twoFactor(`VERIFY/${encodeURIComponent(row.otp_digest.slice(8))}/${code}`); right = b.Status === 'Success' && /^OTP Matched$/i.test(String(b.Details).trim()); } // an expired code also answers "Success"
+    catch (e) { console.error('[otp]', e.message); throw new Problem(502, 'We could not check the code. Please press Verify again.'); }
+  } else right = same(row.otp_digest, digest(id, code));
+  if (!right) {
     const left = TRIES - row.attempts - 1;
     throw left ? new Problem(400, `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`) : new Problem(410, 'Too many wrong codes. Please ask for a new one.', { again: true });
   }
-  if (!(await db(`otp_challenges?id=eq.${id}&used_at=is.null`, 'PATCH', { used_at: new Date().toISOString() })).length) throw old();
+  if (!(await db(`otp_challenges?id=eq.${id}&used_at=is.null`, 'PATCH', { used_at: new Date().toISOString(), otp_digest: digest(id, code) })).length) throw old(); // from here the code can be checked without 2Factor, see reopen
   return row.lead_data;
 }
 export const reopen = id => db(`otp_challenges?id=eq.${id}`, 'PATCH', { used_at: null }); // the enquiry was not saved: let the visitor press Verify again
@@ -108,12 +113,19 @@ export async function saveLead(w) { // the table all the micro-sites share; crm_
 }
 
 // ---------- sending ----------
-export async function sendSms(w, code) {
-  const key = env('TWOFACTOR_API_KEY', 'TWO_FACTOR_API_KEY'), template = env('TWOFACTOR_TEMPLATE') || 'GEN-TAMP'; // the approved template's name in 2Factor, spelled exactly the same
+async function twoFactor(path) {
+  const key = env('TWOFACTOR_API_KEY', 'TWO_FACTOR_API_KEY');
   if (!key) throw new Error('TWOFACTOR_API_KEY is not set');
-  let r; try { r = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(key)}/SMS/91${w.phone}/${code}/${encodeURIComponent(template)}`, { signal: AbortSignal.timeout(10000) }); } catch { throw new Error('2Factor could not be reached'); }
-  const b = await r.json().catch(() => ({}));
-  if (!r.ok || b.Status !== 'Success') throw new Error(`2Factor ${r.status}: ${String(b.Details || b.Status || '').slice(0, 200)}`);
+  let r; try { r = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(key)}/SMS/${path}`, { signal: AbortSignal.timeout(10000) }); } catch { throw new Error('2Factor could not be reached'); }
+  const b = await r.json().catch(() => null);
+  if (!b?.Status) throw new Error(`2Factor ${r.status}: no readable answer`);
+  return b;
+}
+/** 2Factor makes the code, sends it and later checks it. Only its session number is kept here. TWOFACTOR_TEMPLATE is optional. */
+export async function sendSms(w, code, id) {
+  const template = env('TWOFACTOR_TEMPLATE'), b = await twoFactor(`${w.phone}/AUTOGEN${template ? '/' + encodeURIComponent(template) : ''}`);
+  if (b.Status !== 'Success' || !b.Details) throw new Error('2Factor: ' + String(b.Details || b.Status).slice(0, 200));
+  await db(`otp_challenges?id=eq.${id}`, 'PATCH', { otp_digest: '2factor:' + b.Details });
 }
 async function brevo(to, subject, html, text) {
   const key = env('BREVO_API_KEY', 'BREVO_API'), from = env('BREVO_SENDER_EMAIL');
