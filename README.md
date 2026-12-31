@@ -2,7 +2,19 @@
 
 Website for the Blue Valley plotted development in Sanand, near Ahmedabad: an opening flight into the site where scrolling builds a house, a 3D route map, full-screen 3D scenes of the amenities, plot sizes and prices around a 3D villa, and an enquiry form with OTP.
 
-This is a draft. It is set to `noindex` and says it is an independent site, not the official website of Goyal & Co. The logo, photos and brochure images belong to their owners: get written permission before making this repository or the site public.
+It is live at https://www.goyalbluevalley.com and open to search engines. It is run by an authorised channel partner of Goyal & Co. and is not the developer's official website. The logo, photos and brochure images belong to their owners: keep their written permission on file.
+
+Every push to `main` goes live within minutes.
+
+## Change text or prices
+
+1. Edit the source: `pages/*.html` and `pages/guides/*.html` for the inner pages, `index.html` for the home page and the price table, `config.js` for business details.
+2. Run `node scripts/build.mjs`. It writes the inner pages, `sitemap.xml`, `llms.txt` and the marked parts of `index.html`. Do not edit those by hand.
+3. Run `node scripts/seo-verify.mjs`, then open a pull request.
+
+You need Node 22 or newer. There are no packages to install.
+
+Every Sunday an automated run improves the texts by itself: see [docs/SEO_AGENT_SETUP.md](docs/SEO_AGENT_SETUP.md), which also has the off switch.
 
 ## Run it
 
@@ -16,7 +28,7 @@ Opening `index.html` directly shows the pages, but OTP and enquiries need the se
 
 ## Set it up
 
-- `config.js`: business name, phone, WhatsApp, email and RERA numbers.
+- `config.js`: business name, phone, WhatsApp, email, RERA numbers and the Google Analytics ID.
 - Enquiry popup: opens after 35 seconds, without a close button. Indian numbers get the code by SMS (2Factor), other countries by email (Brevo). Verified enquiries go to the Supabase project shared by the micro-sites, table `microsite_leads` with `job_id` = `blue-valley`. Codes use `otp_challenges`. Until the keys below are set, the popup offers WhatsApp instead.
 - On your computer the popup is in test mode: nothing is sent and the code is shown on screen.
 
@@ -49,6 +61,10 @@ The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 | File | What it does |
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Page, styles and general behaviour |
+| `pages/`, `scripts/build.mjs` | Text of the inner pages, and the program that builds them |
+| `pages.css`, `page.js` | Styles and behaviour of the inner pages |
+| `enquire.js`, `analytics.js` | Enquiry form and contact links; Google Analytics |
+| `docs/`, `.github/workflows/` | The weekly SEO run and the checks |
 | `film.js` | Walkthrough film. YouTube is loaded only when someone presses play. The video and the seconds shown are set by `film` in `config.js` |
 | `motion.js`, `assets/js/` | Scroll animation, made with GSAP and ScrollTrigger (GSAP standard licence, kept in `assets/js/`) |
 | `popup.js` | Enquiry popup with OTP |

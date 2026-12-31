@@ -1,13 +1,14 @@
 // EDIT THIS FILE to fill in your business details. Leave a value as "" if you don't have it yet.
 window.SITE = {
   operatorName: "",       // Legal name of the business running this website
-  // Change this line only if you ARE the developer or are authorised to say so:
-  relationship: "Independent project information website. Not the official website of Goyal & Co.",
+  // Confirmed by the owner on 31 December 2026. After changing it, run: node scripts/build.mjs
+  relationship: "This website is run by an authorised channel partner of Goyal & Co. It is not the developer’s official website.",
   phone: "+91 63543 59222",              // e.g. "+91 98xxx xxxxx"
   whatsapp: "916354359222",           // digits only with country code, e.g. "9198xxxxxxxx"
   email: "",
   film: { id: "a4q3DngfnQw", from: 26, to: 57 }, // Walkthrough film from YouTube: video id, and the seconds to show. Use film: null to hide it
   projectRera: "",        // Gujarat RERA project registration number
   agentRera: "",          // Your RERA agent number, if you are a broker
+  ga4: "",                // Google Analytics measurement ID, e.g. "G-XXXXXXXXXX". Empty: no analytics is loaded
   formEndpoint: ""        // Optional: URL that accepts the enquiry form as a POST (Formspree, your CRM...)
 };

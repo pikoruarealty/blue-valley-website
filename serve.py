@@ -14,7 +14,7 @@ PORT = int(os.environ.get("BV_PORT", 5173))
 LIFE, RESEND, TRIES = int(os.environ.get("BV_OTP_LIFE", 300)), int(os.environ.get("BV_OTP_RESEND", 30)), 5
 SIZES = {"Not sure yet"} | {f"{n:,} sq. yd." for n in range(600, 1801, 200)}
 BUDGETS = {"₹50 Lakh – ₹75 Lakh", "₹75 Lakh – ₹1 Cr", "₹1 Cr – ₹1.5 Cr", "₹1.5 Cr – ₹2 Cr", "Above ₹2 Cr"}
-TYPES = {".html", ".css", ".js", ".webp", ".png", ".jpg", ".svg", ".ico", ".woff2"}
+TYPES = {".html", ".css", ".js", ".webp", ".png", ".jpg", ".svg", ".ico", ".woff2", ".txt", ".xml"}
 lock, codes, hits, zipped = threading.Lock(), {}, {}, {}
 
 
@@ -96,8 +96,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             parts = [".."]
         if parts == ["."]:
             parts, path = ["index.html"], os.path.join(FOLDER, "index.html")
+        if not os.path.splitext(path)[1] and os.path.isfile(path + ".html"):  # /location is location.html, as on Vercel
+            path += ".html"
+            parts[-1] += ".html"
         kind = os.path.splitext(path)[1].lower()
-        if not (len(parts) == 1 or parts[0] in ("assets", "tour")) or kind not in TYPES or not os.path.isfile(path):
+        if not (len(parts) == 1 or parts[0] in ("assets", "tour", "guides")) or kind not in TYPES or not os.path.isfile(path):
             self.send_error(404)
             return None
         if kind in (".html", ".css", ".js") and "gzip" in self.headers.get("Accept-Encoding", ""):

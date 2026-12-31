@@ -1,0 +1,53 @@
+name: Build and check
+
+# On every pull request and on main: are all pages built, does every page pass the SEO audit,
+# and do the tests of the weekly agent pass (scripts/seo-verify.mjs).
+#
+# Vercel puts main live by itself, so a merged pull request is on the website within
+# minutes. Merge only when this check is green. After a merge, `live` waits for the new
+# version, checks every page of the real website and tells Bing (IndexNow) about it.
+#
+# Pull requests opened by the weekly SEO agent do not start this workflow: GitHub does not
+# let one workflow start another. The agent's own run has already done the same checks.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node scripts/seo-verify.mjs
+
+  live:
+    name: Check the live website
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Wait for the new version, check every page, tell Bing
+        run: node scripts/seo-live-check.mjs --indexnow
