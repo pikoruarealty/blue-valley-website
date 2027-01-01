@@ -16,6 +16,10 @@ const chat = text => 'https://wa.me/' + S.whatsapp + '?text=' + encodeURICompone
 document.querySelectorAll('[data-wa]').forEach(a => { if (S.whatsapp) { a.href = chat(a.dataset.wa); a.target = '_blank'; a.rel = 'noopener'; } else if (a.matches('.ico,.chat')) a.remove(); });
 document.querySelectorAll('[data-tel]').forEach(a => { if (S.phone) a.href = 'tel:' + S.phone.replace(/[^+\d]/g, ''); else a.remove(); });
 
+// On phones the picture stands above the form, so enquiry buttons lead to the form itself
+const small = matchMedia('(max-width: 860px)'), links = [...document.querySelectorAll('a[href="#enquire"]')], aim = () => links.forEach(a => { a.setAttribute('href', small.matches ? '#form' : '#enquire'); });
+aim(); small.addEventListener('change', aim);
+
 const dates = () => { $('datebox').hidden = $('topic').value !== WANT.visit; };
 const WANT = { eoi: 'Refundable EOI', visit: 'Site visit', cost: 'Cost sheet' };
 document.querySelectorAll('[data-want]').forEach(a => a.addEventListener('click', () => { $('topic').value = WANT[a.dataset.want]; dates(); }));
