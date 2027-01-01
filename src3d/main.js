@@ -61,7 +61,7 @@ const start = () => {
 
   // The house is heavier, so it is built only when the visitor is near the opening story or the plot explorer.
   let busy = -1e4; for (const e of ['scroll', 'wheel', 'touchmove']) addEventListener(e, () => { busy = performance.now(); }, { passive: true });
-  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)).then(route); } }, { rootMargin: '1400px' }); near.observe($('#storybox')); near.observe($('#labbox'));
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); plot({ gl, view, wake, still, orbit, busy: () => busy }).catch(e => console.error(e)).then(route); } }, { rootMargin: '2600px' }); near.observe($('#storybox')); near.observe($('#labbox'));
 
   window.__d3 = { views, info: gl.info };
 };

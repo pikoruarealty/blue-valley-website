@@ -4,6 +4,15 @@ Every SEO change, with the period to compare against and a day to check what it 
 
 Until 31 December 2026 the website told Google not to show it, and it had neither Search Console nor Google Analytics. The first entries therefore have nothing to compare against.
 
+### 2027-01-01: Shorter home page and developer page, asked for by the owner
+- **Pages:** /, /developer, and every inner page
+- **Change:** On the home page the land story now follows the opening, "The Art of Slowing Down" is gone, and sizes, prices, amenity names and enquiry buttons are easier to find. The developer page lost its checklist and questions and gained the developer's own film. "Read next" is gone from every inner page; the links at the foot of each page stay.
+- **Why:** Feedback from the owner: show why Sanand matters first, and give visitors a button wherever they stop reading.
+- **Metric to watch:** Enquiries from the home page, and whether the guides keep their searches without the "Read next" links.
+- **Baseline:** No data yet.
+- **Check on:** 2027-02-01
+- **Result:**
+
 ### 2026-12-31: Guide on visiting a plot
 - **Pages:** /guides/site-visit-checklist, linked from /guides
 - **Change:** New guide: what to bring, check and ask on the land, how far it is around a plot of each size, and how to visit Blue Valley. The first button opens the form with "A site visit" chosen.

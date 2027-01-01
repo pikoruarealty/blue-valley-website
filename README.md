@@ -78,5 +78,5 @@ The sources are in `src3d/`; `scene3d.js` and `paint.js` are the built files.
 | `src3d/tour.js`, `tour/` | Photo tour. `tour/` holds the depth of each picture; the pictures are in `assets/brochure/` |
 | `vercel.json` | Keeps pictures in the visitor's browser for a day. Give a changed picture a new name |
 | `assets/gallery/` | Smaller copies of the amenity pictures, for the gallery |
-| `assets/day/` | Conceptual pictures (opening, "Slowing Down", visit). They do not show the project and are labelled so on the page; `-phone` are tall crops for phones |
+| `assets/day/` | Conceptual pictures (opening and visit). They do not show the project and are labelled so on the page; `-phone` are tall crops for phones |
 | `serve.py` | Test server for your computer |

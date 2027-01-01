@@ -6,7 +6,7 @@ window.SITE = {
   phone: "+91 63543 59222",              // e.g. "+91 98xxx xxxxx"
   whatsapp: "916354359222",           // digits only with country code, e.g. "9198xxxxxxxx"
   email: "",
-  film: { id: "a4q3DngfnQw", from: 26, to: 57 }, // Walkthrough film from YouTube: video id, and the seconds to show. Use film: null to hide it
+  film: { id: "xQbBGOQfYsk", from: 0, to: 144 }, // Blue Valley film on the Goyal & Co. YouTube channel, also shown on goyalco.com/blue-valley: video id, and the seconds to show. Use film: null to hide it
   projectRera: "",        // Gujarat RERA project registration number
   agentRera: "",          // Your RERA agent number, if you are a broker
   ga4: "G-7TVPZKNH44",                // Google Analytics measurement ID, e.g. "G-XXXXXXXXXX". Empty: no analytics is loaded

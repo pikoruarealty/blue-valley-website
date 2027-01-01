@@ -73,6 +73,15 @@ const look = () => {
 };
 new ResizeObserver(() => { place(); look(); }).observe(document.body); // pictures or text changing the page height
 rail.onscroll = turn; addEventListener('scroll', look, { passive: true }); new ResizeObserver(measure).observe(rail); calm.addEventListener('change', measure); addEventListener('no3d', measure); measure();
+// Links to a part of this page. A long smooth scroll stops halfway when the page changes height or the 3D is being built, so far targets are reached at once.
+// The position is checked again shortly after, unless the visitor has moved on.
+let trip = 0; for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, () => { trip++; }, { passive: true });
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#"]'), to = a && $(a.getAttribute('href').slice(1)); if (!to) return;
+  const root = document.documentElement, mine = ++trip, off = () => to.getBoundingClientRect().top - (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0), far = Math.abs(off()) > innerHeight * 2;
+  if (far) { root.style.scrollBehavior = 'auto'; setTimeout(() => { root.style.scrollBehavior = ''; }, 100); }
+  for (const t of far ? [150, 600, 1300] : [1300]) setTimeout(() => { if (trip === mine && Math.abs(off()) > 4) to.scrollIntoView({ behavior: 'instant' }); }, t);
+});
 // Asking about a size carries that size into the form
 $('ask').onclick = () => { $('want').value = fmt(+$('range').value) + ' sq. yd.'; };
 }

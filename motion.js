@@ -14,9 +14,9 @@
     all('main h3:not(.sr)').filter(h => !h.closest('.story,.stage')).concat(all('.open .lead,.makers .lead,.ledger div,.steps li,.reach li,.points li,.quote,.stats div,.dev,.amt')).forEach(e => gsap.from(e, { y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: e, start: 'top 90%', once: true } }));
 
     // Pictures open like a shutter and settle; the picture inside drifts a little against the page
-    all('.slow figure>:is(div,picture),.prog figure>div,.screen').forEach(b => {
-      const img = b.querySelector('img'), full = b.closest('.full');
-      if (!full) gsap.from(b, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: b, start: 'top 82%', once: true } });
+    all('.prog figure>div,.screen').forEach(b => {
+      const img = b.querySelector('img');
+      gsap.from(b, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: b, start: 'top 82%', once: true } });
       if (!b.matches('.screen')) gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: b, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
     gsap.fromTo('.invite picture img', { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.invite', start: 'top bottom', end: 'top top', scrub: true } });
